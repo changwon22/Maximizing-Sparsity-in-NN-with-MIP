@@ -1,0 +1,33 @@
+
+Gurobi 13.0.1 (mac64[arm]) logging started Wed Feb 18 09:58:12 2026
+
+Set parameter LogFile to value "gurobi_logs/Tiny_N_3_d_1_MILP1.log"
+Set parameter TimeLimit to value 600
+Gurobi Optimizer version 13.0.1 build v13.0.1rc0 (mac64[arm] - Darwin 24.6.0 24G517)
+
+CPU model: Apple M3
+Thread count: 8 physical cores, 8 logical processors, using up to 8 threads
+
+Non-default parameters:
+TimeLimit  600
+
+Optimize a model with 75 rows, 57 columns and 144 nonzeros (Min)
+Model fingerprint: 0xd9bc86df
+Model has 9 linear objective coefficients
+Variable types: 36 continuous, 21 integer (21 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 1e+00]
+
+Presolve removed 45 rows and 57 columns
+Presolve time: 0.00s
+
+Explored 0 nodes (0 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 8 available processors)
+
+Solution count 0
+
+Model is infeasible
+Best objective -, best bound -, gap -

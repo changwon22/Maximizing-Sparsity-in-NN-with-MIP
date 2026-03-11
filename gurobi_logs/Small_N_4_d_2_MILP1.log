@@ -1,0 +1,85 @@
+
+Gurobi 13.0.1 (mac64[arm]) logging started Wed Feb 18 09:58:17 2026
+
+Set parameter LogFile to value "gurobi_logs/Small_N_4_d_2_MILP1.log"
+Set parameter TimeLimit to value 600
+Gurobi Optimizer version 13.0.1 build v13.0.1rc0 (mac64[arm] - Darwin 24.6.0 24G517)
+
+CPU model: Apple M3
+Thread count: 8 physical cores, 8 logical processors, using up to 8 threads
+
+Non-default parameters:
+TimeLimit  600
+
+Optimize a model with 195 rows, 145 columns and 555 nonzeros (Min)
+Model fingerprint: 0x36cdfc85
+Model has 20 linear objective coefficients
+Variable types: 95 continuous, 50 integer (50 binary)
+Coefficient statistics:
+  Matrix range     [2e-02, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 2e+01]
+  RHS range        [1e+00, 6e+01]
+
+Presolve time: 0.00s
+Presolved: 195 rows, 145 columns, 555 nonzeros
+Variable types: 95 continuous, 50 integer (50 binary)
+
+Root relaxation: objective 0.000000e+00, 45 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0    6          -    0.00000      -     -    0s
+H    0     0                      20.0000000    0.00000   100%     -    0s
+     0     0    0.00000    0   11   20.00000    0.00000   100%     -    0s
+     0     0    0.00000    0   10   20.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    8   20.00000    0.00000   100%     -    0s
+H    0     0                      19.0000000    0.00000   100%     -    0s
+H    0     0                       6.0000000    0.00000   100%     -    0s
+     0     0    0.00000    0    8    6.00000    0.00000   100%     -    0s
+     0     0    0.00000    0   11    6.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    6    6.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    7    6.00000    0.00000   100%     -    0s
+     0     0    0.06952    0   15    6.00000    0.06952  98.8%     -    0s
+     0     0    0.06952    0    7    6.00000    0.06952  98.8%     -    0s
+H    0     0                       5.0000000    0.07129  98.6%     -    0s
+     0     0    0.07129    0   13    5.00000    0.07129  98.6%     -    0s
+     0     0    0.08591    0   14    5.00000    0.08591  98.3%     -    0s
+     0     0    0.08591    0   12    5.00000    0.08591  98.3%     -    0s
+     0     0    0.08710    0   30    5.00000    0.08710  98.3%     -    0s
+     0     0    0.13379    0   20    5.00000    0.13379  97.3%     -    0s
+     0     0    0.50000    0   18    5.00000    0.50000  90.0%     -    0s
+H    0     0                       4.0000000    0.50000  87.5%     -    0s
+H    0     0                       3.0000000    0.50000  83.3%     -    0s
+     0     0    0.50000    0   23    3.00000    0.50000  83.3%     -    0s
+     0     0    1.00000    0   22    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   25    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   25    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   18    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   14    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   17    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   28    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   23    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   23    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   27    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   29    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   29    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   26    3.00000    1.00000  66.7%     -    0s
+     0     2    1.00000    0   13    3.00000    1.00000  66.7%     -    0s
+
+Cutting planes:
+  Cover: 4
+  Implied bound: 20
+  MIR: 80
+  Flow cover: 37
+  RLT: 4
+  Relax-and-lift: 10
+
+Explored 392 nodes (9737 simplex iterations) in 0.09 seconds (0.10 work units)
+Thread count was 8 (of 8 available processors)
+
+Solution count 6: 3 4 5 ... 20
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 3.000000000000e+00, best bound 3.000000000000e+00, gap 0.0000%

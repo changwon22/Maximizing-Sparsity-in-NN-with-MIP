@@ -4,9 +4,15 @@ import time
 from datetime import datetime
 import gurobipy as gp
 from gurobipy import GRB
-from data import data
-from baseline import compute_baseline_sparsity
-from src.formulation import MINLP1, MINLP2, MILP1, MILP2
+
+try:
+    from data import data
+    from baseline import compute_baseline_sparsity
+    from formulation_ import MILP1
+except ModuleNotFoundError:
+    from src.data import data
+    from src.baseline import compute_baseline_sparsity
+    from src.formulation_ import MILP1
 
 def run_milp(X, y, w_bound=1.0, b_bound=1.0, timeout_seconds=300):
     from gurobipy import GRB
@@ -80,5 +86,8 @@ if __name__ == '__main__':
 
     df = pd.DataFrame(results)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    df.to_csv(f'milp_results_{timestamp}.csv', index=False)
-    print(df)
+    output_csv = f"milp_results_{timestamp}.csv"
+    df.to_csv(output_csv, index=False)
+    print("\n=== MILP run summary ===")
+    print(df.to_string(index=False))
+    print(f"\nSaved results to: {output_csv}")

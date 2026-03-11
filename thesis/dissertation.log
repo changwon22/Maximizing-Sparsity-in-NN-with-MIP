@@ -1,9 +1,9 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.3.8)  11 FEB 2026 10:49
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.3.8)  10 MAR 2026 14:58
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
  %&-line parsing enabled.
-**/Users/changwon/Desktop/Codes/Github/Maximizing-Sparsity-in-NN-with-MIP/thesis/dissertation.tex
+**/Users/changwon/Desktop/Codes/Github/Maximizing-Sparsity-in-NN-with-MIP/thesis/dissertation
 (/Users/changwon/Desktop/Codes/Github/Maximizing-Sparsity-in-NN-with-MIP/thesis/dissertation.tex
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
@@ -1010,7 +1010,7 @@ Here is how much of TeX's memory you used:
  41708 multiletter control sequences out of 15000+600000
  581654 words of font info for 71 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 85i,11n,93p,1088b,513s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 85i,11n,93p,1084b,513s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2025/texmf-dist/fonts/type1/public/lm/lmtt12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/tex-gyre/qplb.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/tex-gyre/qplr.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/tex-gyre/qplri.pfb>
 Output written on dissertation.pdf (10 pages, 189274 bytes).
 PDF statistics:

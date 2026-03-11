@@ -1,0 +1,10 @@
+Dataset,N,d,w_bound,b_bound,Formulation,Time (s),Objective,Status,Log File
+"Tiny  (N=3, d=1)",3,2,0.0,0.0,Baseline (L1),9.6413,0.0,Done,
+"Tiny  (N=3, d=1)",3,2,0.0,0.0,MILP1,0.0107,inf,Infeasible,gurobi_logs/Tiny_N_3_d_1_MILP1.log
+"Tiny  (N=3, d=1)",3,2,0.0,0.0,MILP2,0.0056,inf,NoSolution,gurobi_logs/Tiny_N_3_d_1_MILP2.log
+"Small (N=4, d=2)",5,3,21.948568,1.999989,Baseline (L1),9.6961,3.0,Done,
+"Small (N=4, d=2)",5,3,21.948568,1.999989,MILP1,0.3318,3.0,Optimal,gurobi_logs/Small_N_4_d_2_MILP1.log
+"Small (N=4, d=2)",5,3,21.948568,1.999989,MILP2,0.4426,3.0,Optimal,gurobi_logs/Small_N_4_d_2_MILP2.log
+"Med   (N=5, d=2)",7,4,6.688046,0.0,Baseline (L1),8.9588,9.0,Done,
+"Med   (N=5, d=2)",7,4,6.688046,0.0,MILP1,601.2369,7.0,TimeLimit,gurobi_logs/Med_N_5_d_2_MILP1.log
+"Med   (N=5, d=2)",7,4,6.688046,0.0,MILP2,520.9333,7.0,Optimal,gurobi_logs/Med_N_5_d_2_MILP2.log
