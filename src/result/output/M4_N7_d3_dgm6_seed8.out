@@ -1,0 +1,57 @@
+Set parameter TokenServer to value "gurobi.chtc.wisc.edu"
+Set parameter TimeLimit to value 1800
+Set parameter LogFile to value "result/MILP2_N7_d3_dgm6_seed8/MILP2_N7_d3_dgm6_seed8_gurobi_k3.log"
+Gurobi Optimizer version 11.0.3 build v11.0.3rc0 (linux64 - "Debian GNU/Linux 11 (bullseye)")
+
+CPU model: AMD EPYC 7763 64-Core Processor, instruction set [SSE2|AVX|AVX2]
+Thread count: 128 physical cores, 256 logical processors, using up to 32 threads
+
+Optimize a model with 210 rows, 203 columns and 637 nonzeros
+Model fingerprint: 0x5be06168
+Variable types: 126 continuous, 77 integer (77 binary)
+Coefficient statistics:
+  Matrix range     [4e-01, 6e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [4e-01, 3e+00]
+  RHS range        [1e-01, 6e+01]
+Presolve time: 0.02s
+Presolved: 210 rows, 203 columns, 637 nonzeros
+Variable types: 126 continuous, 77 integer (77 binary)
+Found heuristic solution: objective 26.0000000
+Found heuristic solution: objective 24.0000000
+
+Root relaxation: objective 0.000000e+00, 81 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0    7   24.00000    0.00000   100%     -    0s
+H    0     0                      23.0000000    0.00000   100%     -    0s
+H    0     0                       4.0000000    0.00000   100%     -    0s
+     0     0    0.00000    0   12    4.00000    0.00000   100%     -    0s
+     0     0    0.00000    0   10    4.00000    0.00000   100%     -    0s
+     0     0    1.00000    0    7    4.00000    1.00000  75.0%     -    0s
+     0     0    1.00000    0    8    4.00000    1.00000  75.0%     -    0s
+     0     0    1.00000    0   14    4.00000    1.00000  75.0%     -    0s
+     0     0    1.00000    0   14    4.00000    1.00000  75.0%     -    0s
+     0     2    1.00000    0    9    4.00000    1.00000  75.0%     -    0s
+
+Cutting planes:
+  Gomory: 1
+  Cover: 8
+  Implied bound: 35
+  MIR: 32
+  Flow cover: 17
+  Inf proof: 2
+  Network: 5
+  Relax-and-lift: 1
+
+Explored 4064 nodes (31760 simplex iterations) in 0.39 seconds (0.14 work units)
+Thread count was 32 (of 256 available processors)
+
+Solution count 4: 4 23 24 26 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 4.000000000000e+00, best bound 4.000000000000e+00, gap 0.0000%
+obj=4.0  status=2  nodes=4064
+Saved to: result/MILP2_N7_d3_dgm6_seed8/

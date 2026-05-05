@@ -1,0 +1,55 @@
+\chapter{Introduction}
+\label{ch:intro}
+
+Neural networks are often heavily overparameterized, containing significantly
+more weights and neurons than necessary for accurate prediction.  This
+redundancy leads to increased computational cost, memory usage, and reduced
+interpretability.  While many heuristic pruning methods exist, they typically
+provide no guarantees on optimality and may degrade predictive performance.
+In this work, we develop a mixed-integer linear programming (MILP) framework
+that directly maximizes sparsity in feedforward ReLU neural networks subject
+to predictive accuracy constraints.
+
+In particular, we compare the original mixed-integer programming (MIP)
+formulation for neural network training with our strengthened MILP
+sparsification model.  Through computational experiments, we benchmark our
+approach against conventional gradient-based sparsification algorithms.  We
+evaluate whether the proposed MILP model consistently yields strictly sparser
+architectures under equivalent accuracy constraints and investigate its
+practical scalability in the context of modern large-scale machine learning
+problems.
+
+\section{Contributions}
+
+The main contributions of this thesis are:
+
+\begin{enumerate}
+  \item \textbf{Baseline MINLP (MINLP-1).}  We re-derive the Mixed-Integer
+    Nonlinear Programming formulation of \citet{fischetti2018deep} for the
+    exact-sparsity problem and adapt it to our setting, establishing a
+    reference point for comparison.
+
+  \item \textbf{McCormick MILP (MILP-1).}  We linearise the bilinear product
+    $v_k \cdot p_k^n$ arising in the output constraint via McCormick
+    envelopes, converting the MINLP into a pure Mixed-Integer Linear Program.
+    This allows the use of highly optimised LP-based branch-and-bound and
+    cutting-plane machinery.
+
+  \item \textbf{Symmetry-Handled MILP (MILP-2).}  By enumerating all $K+1$
+    canonical sign patterns of the output weight vector $v \in \{-1,+1\}^K$
+    and solving a separate MILP for each, we eliminate permutation symmetry
+    and obtain tighter bounds faster in practice.
+
+  \item \textbf{Empirical evaluation.}  We benchmark all formulations across
+    three data-generating regimes (random, ground-truth ReLU, and low-rank
+    linear) for problem sizes $N, d \in \{2,\ldots,6\}$, reporting objective
+    value, solve time, and solver status.
+\end{enumerate}
+
+\section{Organisation}
+
+Chapter~\ref{ch:related} surveys related work on network pruning, MIP
+formulations of neural networks, and symmetry-breaking techniques.
+Chapter~\ref{ch:formulation} presents the mathematical formulations in detail.
+% Chapter~\ref{ch:experiments} describes the experimental setup and results.
+% Chapter~\ref{ch:conclusion} concludes and outlines future directions.

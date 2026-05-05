@@ -1,0 +1,5 @@
+[k'=2]  feasible=True  obj=4.0000  LB=4.0000  nodes=936
+[k'=3]  feasible=True  obj=4.0000  LB=4.0000  nodes=1731
+[k'=1]  feasible=False  LB=4.0000  nodes=1
+[k'=4]  feasible=True  obj=4.0000  LB=4.0000  nodes=2076
+Best: obj=4.0000

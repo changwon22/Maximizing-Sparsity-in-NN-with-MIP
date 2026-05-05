@@ -1,0 +1,75 @@
+
+Gurobi 12.0.1 (mac64[arm]) logging started Wed Mar 11 13:32:52 2026
+
+Set parameter LogFile to value "logs/20260311_133250/MILP1_case1_N5_d2.log"
+Set parameter TimeLimit to value 300
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (mac64[arm] - Darwin 25.2.0 25C56)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 10 threads
+
+Non-default parameters:
+TimeLimit  300
+
+Optimize a model with 185 rows, 135 columns and 510 nonzeros
+Model fingerprint: 0xfa571589
+Variable types: 90 continuous, 45 integer (45 binary)
+Coefficient statistics:
+  Matrix range     [9e-02, 6e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 2e+00]
+  RHS range        [6e-02, 6e+00]
+Presolve time: 0.00s
+Presolved: 185 rows, 135 columns, 510 nonzeros
+Variable types: 90 continuous, 45 integer (45 binary)
+Found heuristic solution: objective 15.0000000
+Found heuristic solution: objective 14.0000000
+
+Root relaxation: objective 0.000000e+00, 50 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0    5   14.00000    0.00000   100%     -    0s
+H    0     0                      13.0000000    0.00000   100%     -    0s
+     0     0    0.00000    0    8   13.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    7   13.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    7   13.00000    0.00000   100%     -    0s
+H    0     0                      12.0000000    0.00000   100%     -    0s
+H    0     0                      10.0000000    0.00000   100%     -    0s
+H    0     0                       9.0000000    0.00000   100%     -    0s
+     0     0    0.00000    0    6    9.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    9    9.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    8    9.00000    0.00000   100%     -    0s
+     0     0    0.03402    0    7    9.00000    0.03402   100%     -    0s
+     0     0    0.03402    0    8    9.00000    0.03402   100%     -    0s
+     0     0    0.21448    0   11    9.00000    0.21448  97.6%     -    0s
+     0     0    0.21448    0    9    9.00000    0.21448  97.6%     -    0s
+     0     0    0.21448    0    5    9.00000    0.21448  97.6%     -    0s
+H    0     0                       7.0000000    0.21448  96.9%     -    0s
+     0     0    0.21448    0    7    7.00000    0.21448  96.9%     -    0s
+     0     0    0.23129    0    6    7.00000    0.23129  96.7%     -    0s
+     0     0    0.29498    0    8    7.00000    0.29498  95.8%     -    0s
+     0     0    0.42896    0   12    7.00000    0.42896  93.9%     -    0s
+     0     0    0.42896    0   15    7.00000    0.42896  93.9%     -    0s
+H    0     0                       6.0000000    0.42896  92.9%     -    0s
+     0     0    0.42896    0   15    6.00000    0.42896  92.9%     -    0s
+     0     0    0.42896    0   14    6.00000    0.42896  92.9%     -    0s
+     0     0    0.42896    0    8    6.00000    0.42896  92.9%     -    0s
+     0     0    0.42896    0    7    6.00000    0.42896  92.9%     -    0s
+     0     0    0.42896    0    5    6.00000    0.42896  92.9%     -    0s
+     0     0    0.42896    0   11    6.00000    0.42896  92.9%     -    0s
+     0     0    0.42896    0    3    6.00000    0.42896  92.9%     -    0s
+     0     0    0.42896    0    9    6.00000    0.42896  92.9%     -    0s
+     0     0    0.42896    0    4    6.00000    0.42896  92.9%     -    0s
+     0     0    0.42896    0    4    6.00000    0.42896  92.9%     -    0s
+     0     2    1.00000    0    4    6.00000    1.00000  83.3%     -    0s
+*  351   231              17       5.0000000    1.10885  77.8%  17.4    0s
+
+Explored 51879 nodes (613864 simplex iterations) in 1.64 seconds (2.42 work units)
+Thread count was 10 (of 10 available processors)
+
+Solution count 9: 5 6 7 ... 15
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 5.000000000000e+00, best bound 5.000000000000e+00, gap 0.0000%

@@ -1,0 +1,47 @@
+000 (6258966.012.000) 2026-04-29 13:34:55 Job submitted from host: <128.105.68.112:9618?addrs=128.105.68.112-9618+[2607-f388-2200-100-eaeb-d3ff-fea3-4202]-9618&alias=ap2001.chtc.wisc.edu&noUDP&sock=schedd_9001_840b>
+...
+040 (6258966.012.000) 2026-04-29 13:39:14 Started transferring input files
+	Transferring to host: <128.105.69.135:9618?addrs=128.105.69.135-9618+[2607-f388-2200-100-1270-fdff-fe56-635c]-9618&alias=e4084.chtc.wisc.edu&noUDP&sock=slot1_26_64493_e718_18126>
+...
+040 (6258966.012.000) 2026-04-29 13:39:26 Finished transferring input files
+...
+001 (6258966.012.000) 2026-04-29 13:39:26 Job executing on host: <128.105.69.135:9618?addrs=128.105.69.135-9618+[2607-f388-2200-100-1270-fdff-fe56-635c]-9618&alias=e4084.chtc.wisc.edu&noUDP&sock=startd_64425_c513>
+	SlotName: slot1_26@e4084.chtc.wisc.edu
+	CondorScratchDir = "/var/lib/condor/execute/slot1/dir_562256/scratch"
+	Cpus = 4
+	Disk = 4194304
+	GPUs = 0
+	IoHeavy = 0
+	Memory = 8192
+...
+006 (6258966.012.000) 2026-04-29 13:39:35 Image size of job updated: 238436
+	233  -  MemoryUsage of job (MB)
+	238436  -  ResidentSetSize of job (KB)
+...
+006 (6258966.012.000) 2026-04-29 13:41:05 Image size of job updated: 610600
+	233  -  MemoryUsage of job (MB)
+	238436  -  ResidentSetSize of job (KB)
+...
+040 (6258966.012.000) 2026-04-29 13:41:05 Started transferring output files
+...
+040 (6258966.012.000) 2026-04-29 13:41:05 Finished transferring output files
+...
+005 (6258966.012.000) 2026-04-29 13:41:05 Job terminated.
+	(1) Normal termination (return value 0)
+		Usr 0 00:19:36, Sys 0 00:02:41  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+		Usr 0 00:19:36, Sys 0 00:02:41  -  Total Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Total Local Usage
+	62684  -  Run Bytes Sent By Job
+	663621746  -  Run Bytes Received By Job
+	62684  -  Total Bytes Sent By Job
+	663621746  -  Total Bytes Received By Job
+	Partitionable Resources :     Usage  Request Allocated 
+	   Cpus                 :      9.27        4         4 
+	   Disk (KB)            : 648292     4194304   4194304 
+	   GPUs                 :                            0 
+	   IoHeavy              :                            0 
+	   Memory (MB)          :    233        8192      8192 
+	   TimeExecute (s)      :     99                       
+	   TimeSlotBusy (s)     :    111                       
+...

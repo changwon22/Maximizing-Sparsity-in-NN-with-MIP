@@ -1,0 +1,5 @@
+data_case,N,d,model,obj_val,time_s,status,log_file
+1,20,10,MINLP_1,inf,0.03,not_implemented,
+1,20,10,MINLP2,0.0,0.0,stub,
+1,20,10,MILP1,21.0,300.328,timeout,logs/20260318_132352/MILP1_case1_N20_d10.log
+1,20,10,MILP2,20.0,4359.139,timeout,logs/20260318_132352/MILP2_case1_N20_d10.log

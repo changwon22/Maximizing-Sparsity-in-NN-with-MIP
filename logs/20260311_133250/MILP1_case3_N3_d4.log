@@ -1,0 +1,61 @@
+
+Gurobi 12.0.1 (mac64[arm]) logging started Wed Mar 11 14:56:46 2026
+
+Set parameter LogFile to value "logs/20260311_133250/MILP1_case3_N3_d4.log"
+Set parameter TimeLimit to value 300
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (mac64[arm] - Darwin 25.2.0 25C56)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 10 threads
+
+Non-default parameters:
+TimeLimit  300
+
+Optimize a model with 87 rows, 69 columns and 240 nonzeros
+Model fingerprint: 0xca1c0da5
+Variable types: 42 continuous, 27 integer (27 binary)
+Coefficient statistics:
+  Matrix range     [7e-03, 1e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 2e+00]
+  RHS range        [1e+00, 1e+01]
+Presolve time: 0.00s
+Presolved: 87 rows, 69 columns, 240 nonzeros
+Variable types: 42 continuous, 27 integer (27 binary)
+Found heuristic solution: objective 15.0000000
+Found heuristic solution: objective 14.0000000
+Found heuristic solution: objective 13.0000000
+
+Root relaxation: objective 0.000000e+00, 35 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0    4   13.00000    0.00000   100%     -    0s
+H    0     0                       3.0000000    0.00000   100%     -    0s
+     0     0    0.00000    0    6    3.00000    0.00000   100%     -    0s
+     0     0    0.77696    0    7    3.00000    0.77696  74.1%     -    0s
+     0     0    1.00000    0    8    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0    9    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   10    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0   10    3.00000    1.00000  66.7%     -    0s
+     0     0    1.00000    0    9    3.00000    1.00000  66.7%     -    0s
+     0     2    1.00000    0    9    3.00000    1.00000  66.7%     -    0s
+
+Cutting planes:
+  Gomory: 4
+  Cover: 2
+  Implied bound: 7
+  MIR: 17
+  StrongCG: 2
+  Flow cover: 17
+  RLT: 1
+  Relax-and-lift: 3
+
+Explored 122 nodes (960 simplex iterations) in 0.01 seconds (0.01 work units)
+Thread count was 10 (of 10 available processors)
+
+Solution count 4: 3 13 14 15 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 3.000000000000e+00, best bound 3.000000000000e+00, gap 0.0000%

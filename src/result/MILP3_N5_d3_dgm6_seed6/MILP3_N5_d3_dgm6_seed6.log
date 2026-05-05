@@ -1,0 +1,3 @@
+[k'=2]  feasible=True  obj=4.0000  LB=4.0000  nodes=286
+  Early termination: best objective matches lower bound.
+Best: k'=2  obj=4.0000

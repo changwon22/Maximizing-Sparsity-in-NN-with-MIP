@@ -1,0 +1,76 @@
+
+Gurobi 11.0.3 (linux64) logging started Wed Apr 29 13:17:19 2026
+
+Set parameter LogFile to value "result/MILP3_N7_d3_dgm6_seed10/MILP3_N7_d3_dgm6_seed10_gurobi_k3.log"
+Gurobi Optimizer version 11.0.3 build v11.0.3rc0 (linux64 - "Debian GNU/Linux 11 (bullseye)")
+
+CPU model: AMD EPYC 7763 64-Core Processor, instruction set [SSE2|AVX|AVX2]
+Thread count: 128 physical cores, 256 logical processors, using up to 32 threads
+
+Optimize a model with 222 rows, 210 columns and 668 nonzeros
+Model fingerprint: 0x895d20ce
+Variable types: 133 continuous, 77 integer (77 binary)
+Coefficient statistics:
+  Matrix range     [1e-01, 1e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e-01, 7e+00]
+  RHS range        [2e+00, 2e+01]
+Presolve removed 7 rows and 7 columns
+Presolve time: 0.02s
+Presolved: 215 rows, 203 columns, 660 nonzeros
+Variable types: 126 continuous, 77 integer (77 binary)
+
+Root relaxation: objective 0.000000e+00, 83 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0   19          -    0.00000      -     -    0s
+     0     0    4.00454    0   32          -    4.00454      -     -    0s
+     0     0    4.81907    0   30          -    4.81907      -     -    0s
+H    0     0                      28.0000000    4.81907  82.8%     -    0s
+     0     0    6.23902    0   22   28.00000    6.23902  77.7%     -    0s
+H    0     0                      26.0000000    6.43814  75.2%     -    0s
+H    0     0                      11.0000000    6.43814  41.5%     -    0s
+     0     0    6.43814    0   18   11.00000    6.43814  41.5%     -    0s
+     0     0    6.65323    0   23   11.00000    6.65323  39.5%     -    0s
+     0     0    6.80246    0   24   11.00000    6.80246  38.2%     -    0s
+     0     0    6.80246    0   25   11.00000    6.80246  38.2%     -    0s
+     0     0    6.80246    0   25   11.00000    6.80246  38.2%     -    0s
+     0     0    6.83402    0   29   11.00000    6.83402  37.9%     -    0s
+     0     0    6.95113    0   28   11.00000    6.95113  36.8%     -    0s
+     0     0    6.95113    0   28   11.00000    6.95113  36.8%     -    0s
+     0     0    6.95113    0   30   11.00000    6.95113  36.8%     -    0s
+     0     0    7.02358    0   29   11.00000    7.02358  36.1%     -    0s
+     0     0    7.02358    0   29   11.00000    7.02358  36.1%     -    0s
+     0     0    7.02358    0   29   11.00000    7.02358  36.1%     -    0s
+     0     0    7.02358    0   23   11.00000    7.02358  36.1%     -    0s
+     0     0    7.03506    0   23   11.00000    7.03506  36.0%     -    0s
+     0     0    7.03506    0   23   11.00000    7.03506  36.0%     -    0s
+     0     0    7.03506    0   23   11.00000    7.03506  36.0%     -    0s
+     0     0    7.03787    0   22   11.00000    7.03787  36.0%     -    0s
+     0     0    7.19119    0   22   11.00000    7.19119  34.6%     -    0s
+     0     0    7.19119    0   21   11.00000    7.19119  34.6%     -    0s
+     0     0    7.19119    0   19   11.00000    7.19119  34.6%     -    0s
+     0     2    7.19119    0   19   11.00000    7.19119  34.6%     -    0s
+H   48    49                      10.0000000    7.65106  23.5%  36.8    0s
+
+Cutting planes:
+  Gomory: 18
+  Cover: 11
+  Implied bound: 16
+  MIR: 74
+  StrongCG: 1
+  Flow cover: 63
+  Inf proof: 1
+  RLT: 2
+  Relax-and-lift: 1
+  PSD: 2
+
+Explored 303 nodes (6551 simplex iterations) in 0.26 seconds (0.09 work units)
+Thread count was 32 (of 256 available processors)
+
+Solution count 4: 10 11 26 28 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 1.000000000000e+01, best bound 1.000000000000e+01, gap 0.0000%

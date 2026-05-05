@@ -1,0 +1,32 @@
+container_image = osdf://chtc/staging/clee658/gurobi_nn.sif
+
+log    = result/chtclog/$(job_name).log
+error  = result/error/$(job_name).err
+output = result/output/$(job_name).out
+
+executable = run.sh
+
+# Transfer input files
+should_transfer_files   = Yes
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = run.py, formulation.py, benchmark.py, data.py
+
+arguments = $(Model) $(N) $(d) $(dgm) $(seed) $(hours)
+
+job_name = M$(Model)_N$(N)_d$(d)_dgm$(dgm)_seed$(seed)
+
+transfer_output_files = result
+
+# Resource requests
+request_cpus   = 1
+request_memory = 16GB
+retry_request_memory_increase = RequestMemory*2
+retry_request_memory_max=64GB
+request_disk   = 4GB
+requirements = (HasChtcSoftware == true)
+concurrency_limits = GUROBI:1
+
+priority=10
+
+# sample.txt columns: Model N d dgm seed hours
+queue 1 Model, N, d, dgm, seed, hours from milp.txt

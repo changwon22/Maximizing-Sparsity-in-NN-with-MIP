@@ -1,0 +1,82 @@
+
+Gurobi 11.0.3 (linux64) logging started Wed Apr 29 13:17:19 2026
+
+Set parameter LogFile to value "result/MILP1_N7_d3_dgm6_seed9/MILP1_N7_d3_dgm6_seed9.log"
+Set parameter TimeLimit to value 1800
+Gurobi Optimizer version 11.0.3 build v11.0.3rc0 (linux64 - "Debian GNU/Linux 11 (bullseye)")
+
+CPU model: AMD EPYC 7763 64-Core Processor, instruction set [SSE2|AVX|AVX2]
+Thread count: 128 physical cores, 256 logical processors, using up to 32 threads
+
+Optimize a model with 357 rows, 259 columns and 1043 nonzeros
+Model fingerprint: 0x3c7132ae
+Variable types: 175 continuous, 84 integer (84 binary)
+Coefficient statistics:
+  Matrix range     [1e-01, 1e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e-01, 1e+00]
+  RHS range        [6e-01, 1e+01]
+Presolve time: 0.02s
+Presolved: 357 rows, 259 columns, 1043 nonzeros
+Variable types: 175 continuous, 84 integer (84 binary)
+
+Root relaxation: objective 0.000000e+00, 116 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0   13          -    0.00000      -     -    0s
+H    0     0                      28.0000000    0.00000   100%     -    0s
+     0     0    0.00000    0   16   28.00000    0.00000   100%     -    0s
+     0     0    0.00000    0   17   28.00000    0.00000   100%     -    0s
+H    0     0                      10.0000000    0.00000   100%     -    0s
+     0     0    0.00000    0   16   10.00000    0.00000   100%     -    0s
+     0     0    0.00000    0   16   10.00000    0.00000   100%     -    0s
+     0     0    0.49171    0   15   10.00000    0.49171  95.1%     -    0s
+     0     0    1.25040    0   18   10.00000    1.25040  87.5%     -    0s
+     0     0    1.25040    0   15   10.00000    1.25040  87.5%     -    0s
+H    0     0                       9.0000000    1.25040  86.1%     -    0s
+     0     0    1.25040    0   22    9.00000    1.25040  86.1%     -    0s
+     0     0    1.97979    0   22    9.00000    1.97979  78.0%     -    0s
+     0     0    2.05279    0   21    9.00000    2.05279  77.2%     -    0s
+     0     0    2.05279    0   24    9.00000    2.05279  77.2%     -    0s
+     0     0    2.24029    0   26    9.00000    2.24029  75.1%     -    0s
+     0     0    2.27751    0   27    9.00000    2.27751  74.7%     -    0s
+     0     0    2.36616    0   30    9.00000    2.36616  73.7%     -    0s
+     0     0    2.50386    0   30    9.00000    2.50386  72.2%     -    0s
+     0     0    2.51631    0   34    9.00000    2.51631  72.0%     -    0s
+     0     0    2.51651    0   29    9.00000    2.51651  72.0%     -    0s
+     0     0    4.48058    0   26    9.00000    4.48058  50.2%     -    0s
+     0     0    4.48058    0   25    9.00000    4.48058  50.2%     -    0s
+     0     0    4.48058    0   18    9.00000    4.48058  50.2%     -    0s
+     0     0    4.48058    0   14    9.00000    4.48058  50.2%     -    0s
+     0     0    4.48058    0    9    9.00000    4.48058  50.2%     -    0s
+     0     0    4.48058    0   23    9.00000    4.48058  50.2%     -    0s
+     0     0    4.48058    0    7    9.00000    4.48058  50.2%     -    0s
+     0     0    4.48058    0   12    9.00000    4.48058  50.2%     -    0s
+     0     0    4.48058    0   12    9.00000    4.48058  50.2%     -    0s
+     0     0    4.48058    0    9    9.00000    4.48058  50.2%     -    0s
+     0     2    4.48058    0    9    9.00000    4.48058  50.2%     -    0s
+H  105   100                       8.0000000    4.48058  44.0%  33.3    0s
+ 35108  5447    5.75827   32   22    8.00000    5.50079  31.2%  27.8    5s
+ 71625  6292    6.48264   54   14    8.00000    5.98058  25.2%  28.6   10s
+ 140064   811    7.00000   52    6    8.00000    6.59489  17.6%  31.8   15s
+
+Cutting planes:
+  Learned: 8
+  Gomory: 44
+  Cover: 71
+  Implied bound: 5
+  MIR: 315
+  Flow cover: 188
+  Inf proof: 8
+  RLT: 19
+  Relax-and-lift: 6
+
+Explored 145199 nodes (4650072 simplex iterations) in 15.25 seconds (10.89 work units)
+Thread count was 32 (of 256 available processors)
+
+Solution count 5: 8 8 9 ... 28
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 8.000000000000e+00, best bound 8.000000000000e+00, gap 0.0000%

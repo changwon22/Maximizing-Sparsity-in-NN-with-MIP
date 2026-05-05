@@ -1,0 +1,212 @@
+000 (6258962.015.000) 2026-04-29 13:15:11 Job submitted from host: <128.105.68.112:9618?addrs=128.105.68.112-9618+[2607-f388-2200-100-eaeb-d3ff-fea3-4202]-9618&alias=ap2001.chtc.wisc.edu&noUDP&sock=schedd_9001_840b>
+...
+040 (6258962.015.000) 2026-04-29 13:16:35 Started transferring input files
+	Transferring to host: <128.105.69.107:9618?addrs=128.105.69.107-9618+[2607-f388-2200-100-1270-fdff-fe56-bfe4]-9618&alias=e4056.chtc.wisc.edu&noUDP&sock=slot1_45_2410894_ac2f_15974>
+...
+040 (6258962.015.000) 2026-04-29 13:16:47 Finished transferring input files
+...
+001 (6258962.015.000) 2026-04-29 13:16:47 Job executing on host: <128.105.69.107:9618?addrs=128.105.69.107-9618+[2607-f388-2200-100-1270-fdff-fe56-bfe4]-9618&alias=e4056.chtc.wisc.edu&noUDP&sock=startd_16661_a380>
+	SlotName: slot1_45@e4056.chtc.wisc.edu
+	CondorScratchDir = "/var/lib/condor/execute/slot1/dir_2317374/scratch"
+	Cpus = 4
+	Disk = 4194304
+	GPUs = 0
+	IoHeavy = 0
+	Memory = 8192
+...
+021 (6258962.015.000) 2026-04-29 13:16:47 Error from starter on slot1_45@e4056.chtc.wisc.edu:
+	Singularity test failed:FATAL:   container creation failed: image driver mount failure: image driver squashfuse_ll instance exited with error: squashfuse_ll exited: Something went wrong trying to read the squashfs image.
+	Code 45 Subcode -1000
+...
+004 (6258962.015.000) 2026-04-29 13:17:04 Job was evicted. Code 45 Subcode -1000
+	(0) CPU times
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+	0  -  Run Bytes Sent By Job
+	203133042  -  Run Bytes Received By Job
+	Reason: Error from slot1_45@e4056.chtc.wisc.edu: Singularity test failed:FATAL:   container creation failed: image driver mount failure: image driver squashfuse_ll instance exited with error: squashfuse_ll exited: Something went wrong trying to read the squashfs image.
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :                 4         4 
+	   Disk (KB)            :       32  4194304   4194304 
+	   GPUs                 :                           0 
+	   IoHeavy              :                           0 
+	   Memory (MB)          :              8192      8192 
+	   TimeSlotBusy (s)     :       12                    
+...
+040 (6258962.015.000) 2026-04-29 13:17:19 Started transferring input files
+	Transferring to host: <128.105.69.96:9618?addrs=128.105.69.96-9618+[2607-f388-2200-100-1270-fdff-fe56-c75c]-9618&alias=e4007.chtc.wisc.edu&noUDP&sock=slot1_58_945980_3cbd_11812>
+...
+040 (6258962.015.000) 2026-04-29 13:17:29 Finished transferring input files
+...
+001 (6258962.015.000) 2026-04-29 13:17:30 Job executing on host: <128.105.69.96:9618?addrs=128.105.69.96-9618+[2607-f388-2200-100-1270-fdff-fe56-c75c]-9618&alias=e4007.chtc.wisc.edu&noUDP&sock=startd_10279_1e14>
+	SlotName: slot1_58@e4007.chtc.wisc.edu
+	CondorScratchDir = "/var/lib/condor/execute/slot1/dir_3611995/scratch"
+	Cpus = 4
+	Disk = 4194304
+	GPUs = 0
+	IoHeavy = 0
+	Memory = 8192
+...
+021 (6258962.015.000) 2026-04-29 13:17:30 Error from starter on slot1_58@e4007.chtc.wisc.edu:
+	Singularity test failed:FATAL:   container creation failed: image driver mount failure: image driver squashfuse_ll instance exited with error: squashfuse_ll exited: Something went wrong trying to read the squashfs image.
+	Code 45 Subcode -1000
+...
+004 (6258962.015.000) 2026-04-29 13:17:39 Job was evicted. Code 45 Subcode -1000
+	(0) CPU times
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+	0  -  Run Bytes Sent By Job
+	203133042  -  Run Bytes Received By Job
+	Reason: Error from slot1_58@e4007.chtc.wisc.edu: Singularity test failed:FATAL:   container creation failed: image driver mount failure: image driver squashfuse_ll instance exited with error: squashfuse_ll exited: Something went wrong trying to read the squashfs image.
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :                 4         4 
+	   Disk (KB)            :       32  4194304   4194304 
+	   GPUs                 :                           0 
+	   IoHeavy              :                           0 
+	   Memory (MB)          :              8192      8192 
+	   TimeSlotBusy (s)     :       12                    
+...
+040 (6258962.015.000) 2026-04-29 13:17:42 Started transferring input files
+	Transferring to host: <128.105.69.112:9618?addrs=128.105.69.112-9618+[2607-f388-2200-100-1270-fdff-fe56-c354]-9618&alias=e4061.chtc.wisc.edu&noUDP&sock=slot1_10_894688_6217_11895>
+...
+040 (6258962.015.000) 2026-04-29 13:17:54 Finished transferring input files
+...
+001 (6258962.015.000) 2026-04-29 13:17:54 Job executing on host: <128.105.69.112:9618?addrs=128.105.69.112-9618+[2607-f388-2200-100-1270-fdff-fe56-c354]-9618&alias=e4061.chtc.wisc.edu&noUDP&sock=startd_16646_5994>
+	SlotName: slot1_10@e4061.chtc.wisc.edu
+	CondorScratchDir = "/var/lib/condor/execute/slot1/dir_885969/scratch"
+	Cpus = 4
+	Disk = 4194304
+	GPUs = 0
+	IoHeavy = 0
+	Memory = 8192
+...
+021 (6258962.015.000) 2026-04-29 13:17:54 Error from starter on slot1_10@e4061.chtc.wisc.edu:
+	Singularity test failed:source: /.singularity.d/env/90-environment.sh:18:18: reached EOF without closing quote '
+	Code 45 Subcode -1000
+...
+004 (6258962.015.000) 2026-04-29 13:18:04 Job was evicted. Code 45 Subcode -1000
+	(0) CPU times
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+	0  -  Run Bytes Sent By Job
+	203133042  -  Run Bytes Received By Job
+	Reason: Error from slot1_10@e4061.chtc.wisc.edu: Singularity test failed:source: /.singularity.d/env/90-environment.sh:18:18: reached EOF without closing quote '
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :                 4         4 
+	   Disk (KB)            :       32  4194304   4194304 
+	   GPUs                 :                           0 
+	   IoHeavy              :                           0 
+	   Memory (MB)          :              8192      8192 
+	   TimeSlotBusy (s)     :       13                    
+...
+040 (6258962.015.000) 2026-04-29 13:18:06 Started transferring input files
+	Transferring to host: <128.105.69.167:9618?addrs=128.105.69.167-9618+[2607-f388-2200-100-1270-fdff-fe56-686c]-9618&alias=e2550.chtc.wisc.edu&noUDP&sock=slot1_91_1991253_a027_155629>
+...
+040 (6258962.015.000) 2026-04-29 13:18:17 Finished transferring input files
+...
+001 (6258962.015.000) 2026-04-29 13:18:18 Job executing on host: <128.105.69.167:9618?addrs=128.105.69.167-9618+[2607-f388-2200-100-1270-fdff-fe56-686c]-9618&alias=e2550.chtc.wisc.edu&noUDP&sock=startd_14645_d492>
+	SlotName: slot1_91@e2550.chtc.wisc.edu
+	CondorScratchDir = "/var/lib/condor/execute/slot1/dir_917410/scratch"
+	Cpus = 4
+	Disk = 4194304
+	GPUs = 0
+	IoHeavy = 0
+	Memory = 8192
+...
+021 (6258962.015.000) 2026-04-29 13:18:18 Error from starter on slot1_91@e2550.chtc.wisc.edu:
+	Singularity test failed:source: /.singularity.d/env/90-environment.sh:18:18: reached EOF without closing quote '
+	Code 45 Subcode -1000
+...
+004 (6258962.015.000) 2026-04-29 13:18:28 Job was evicted. Code 45 Subcode -1000
+	(0) CPU times
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+	0  -  Run Bytes Sent By Job
+	203133042  -  Run Bytes Received By Job
+	Reason: Error from slot1_91@e2550.chtc.wisc.edu: Singularity test failed:source: /.singularity.d/env/90-environment.sh:18:18: reached EOF without closing quote '
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :                 4         4 
+	   Disk (KB)            :       32  4194304   4194304 
+	   GPUs                 :                           0 
+	   IoHeavy              :                           0 
+	   Memory (MB)          :              8192      8192 
+	   TimeSlotBusy (s)     :       13                    
+...
+040 (6258962.015.000) 2026-04-29 13:18:35 Started transferring input files
+	Transferring to host: <128.105.69.213:9618?addrs=128.105.69.213-9618+[2607-f388-2200-100-eaeb-d3ff-fe40-894]-9618&alias=e2596.chtc.wisc.edu&noUDP&sock=slot1_18_1174609_0cee_4427>
+...
+040 (6258962.015.000) 2026-04-29 13:18:49 Finished transferring input files
+...
+001 (6258962.015.000) 2026-04-29 13:18:49 Job executing on host: <128.105.69.213:9618?addrs=128.105.69.213-9618+[2607-f388-2200-100-eaeb-d3ff-fe40-894]-9618&alias=e2596.chtc.wisc.edu&noUDP&sock=startd_14169_557d>
+	SlotName: slot1_18@e2596.chtc.wisc.edu
+	CondorScratchDir = "/var/lib/condor/execute/slot1/dir_2397822/scratch"
+	Cpus = 4
+	Disk = 4194304
+	GPUs = 0
+	IoHeavy = 0
+	Memory = 8192
+...
+021 (6258962.015.000) 2026-04-29 13:18:49 Error from starter on slot1_18@e2596.chtc.wisc.edu:
+	Singularity test failed:source: /.singularity.d/env/90-environment.sh:18:18: reached EOF without closing quote '
+	Code 45 Subcode -1000
+...
+004 (6258962.015.000) 2026-04-29 13:18:59 Job was evicted. Code 45 Subcode -1000
+	(0) CPU times
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+	0  -  Run Bytes Sent By Job
+	203133042  -  Run Bytes Received By Job
+	Reason: Error from slot1_18@e2596.chtc.wisc.edu: Singularity test failed:source: /.singularity.d/env/90-environment.sh:18:18: reached EOF without closing quote '
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :                 4         4 
+	   Disk (KB)            :       32  4194304   4194304 
+	   GPUs                 :                           0 
+	   IoHeavy              :                           0 
+	   Memory (MB)          :              8192      8192 
+	   TimeSlotBusy (s)     :       14                    
+...
+040 (6258962.015.000) 2026-04-29 13:19:05 Started transferring input files
+	Transferring to host: <128.105.69.119:9618?addrs=128.105.69.119-9618+[2607-f388-2200-100-1270-fdff-fe56-ccdc]-9618&alias=e4068.chtc.wisc.edu&noUDP&sock=slot1_25_127065_8988_13893>
+...
+040 (6258962.015.000) 2026-04-29 13:19:23 Finished transferring input files
+...
+001 (6258962.015.000) 2026-04-29 13:19:23 Job executing on host: <128.105.69.119:9618?addrs=128.105.69.119-9618+[2607-f388-2200-100-1270-fdff-fe56-ccdc]-9618&alias=e4068.chtc.wisc.edu&noUDP&sock=startd_16634_1e71>
+	SlotName: slot1_25@e4068.chtc.wisc.edu
+	CondorScratchDir = "/var/lib/condor/execute/slot1/dir_1315718/scratch"
+	Cpus = 4
+	Disk = 4194304
+	GPUs = 0
+	IoHeavy = 0
+	Memory = 8192
+...
+006 (6258962.015.000) 2026-04-29 13:19:31 Image size of job updated: 233956
+	229  -  MemoryUsage of job (MB)
+	233956  -  ResidentSetSize of job (KB)
+...
+006 (6258962.015.000) 2026-04-29 13:19:38 Image size of job updated: 233980
+	229  -  MemoryUsage of job (MB)
+	233956  -  ResidentSetSize of job (KB)
+...
+040 (6258962.015.000) 2026-04-29 13:19:39 Started transferring output files
+...
+040 (6258962.015.000) 2026-04-29 13:19:39 Finished transferring output files
+...
+005 (6258962.015.000) 2026-04-29 13:19:39 Job terminated.
+	(1) Normal termination (return value 0)
+		Usr 0 00:00:22, Sys 0 00:00:03  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+		Usr 0 00:00:22, Sys 0 00:00:03  -  Total Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Total Local Usage
+	29048  -  Run Bytes Sent By Job
+	663621746  -  Run Bytes Received By Job
+	29048  -  Total Bytes Sent By Job
+	1679286956  -  Total Bytes Received By Job
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :        0        4         4 
+	   Disk (KB)            :   648256  4194304   4194304 
+	   GPUs                 :                           0 
+	   IoHeavy              :                           0 
+	   Memory (MB)          :      229     8192      8192 
+	   TimeExecute (s)      :       15                    
+	   TimeSlotBusy (s)     :       34                    
+...

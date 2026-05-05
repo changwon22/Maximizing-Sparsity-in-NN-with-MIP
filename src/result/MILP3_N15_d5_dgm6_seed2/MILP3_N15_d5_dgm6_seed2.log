@@ -1,0 +1,15 @@
+[k'=7]  feasible=True  obj=10.0000  LB=9.0000  nodes=3858458
+[k'=8]  feasible=True  obj=10.0000  LB=10.0000  nodes=371242
+[k'=6]  feasible=True  obj=10.0000  LB=9.0000  nodes=3726388
+[k'=9]  feasible=True  obj=10.0000  LB=10.0000  nodes=3361771
+[k'=5]  feasible=True  obj=10.0000  LB=10.0000  nodes=290470
+[k'=10]  feasible=True  obj=10.0000  LB=10.0000  nodes=379578
+[k'=4]  feasible=True  obj=10.0000  LB=10.0000  nodes=951123
+[k'=11]  feasible=True  obj=10.0000  LB=10.0000  nodes=1740352
+[k'=3]  feasible=True  obj=10.0000  LB=10.0000  nodes=592619
+[k'=12]  feasible=True  obj=10.0000  LB=10.0000  nodes=363679
+[k'=2]  feasible=True  obj=10.0000  LB=10.0000  nodes=178331
+[k'=13]  feasible=True  obj=10.0000  LB=10.0000  nodes=632543
+[k'=1]  feasible=False  LB=10.0000  nodes=8512
+[k'=14]  feasible=False  LB=10.0000  nodes=510368
+Best: k'=7  obj=10.0000

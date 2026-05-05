@@ -1,0 +1,355 @@
+\chapter{Mathematical Formulations}
+\label{ch:formulation}
+
+This chapter develops five MIP formulations for maximising sparsity in a
+single-hidden-layer ReLU network.
+Section~\ref{sec:setup} fixes notation and states the base problem.
+Sections~\ref{sec:minlp1}--\ref{sec:milp3} present each formulation in turn.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Problem Setting}
+\label{sec:setup}
+
+\subsection{Network architecture}
+
+We consider a single-hidden-layer neural network with $K$ hidden neurons and a
+scalar output:
+\begin{equation}
+  f_\theta(x) \;=\; \sum_{k=1}^{K} v_k \,\sigma\!\left(
+    \sum_{i=1}^{d} w_{ik}\,x_i + b_k
+  \right),
+  \label{eq:network}
+\end{equation}
+where $\sigma(a) = \max(a,0)$ is the ReLU activation, $w_{ik}$ are the input
+weights, $b_k$ are the biases, and $v_k$ are the output weights.  Following
+\citet{nakhleh2025lp}, the hidden width is set to $K = N$, which is sufficient
+to interpolate any dataset exactly \citep{bubeck2020memorization}.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1.1\linewidth]{mathematical_formulation/NN figure.pdf}
+    \caption{Neural network architectures}
+    \label{fig:nn}
+\end{figure}
+
+\subsection{Sparsity objective and data-fitting constraint}
+
+Given training data $\{(x^n, y^n)\}_{n=1}^{N}$ with $x^n \in \mathbb{R}^d$
+and $y^n \in \mathbb{R}$, we seek parameters that fit the data exactly,
+\begin{equation}
+  f_\theta(x^n) = y^n \qquad \forall\,n=1,\ldots,N,
+  \label{eq:fit}
+\end{equation}
+while minimising the total number of non-zero weights and biases.
+Binary indicators $t_{ik} \in \{0,1\}$ and $s_k \in \{0,1\}$ track
+which weights and biases are active:
+\begin{equation}
+  -\bar{w}\,t_{ik} \le w_{ik} \le \bar{w}\,t_{ik}, \qquad
+  -\bar{b}\,s_k    \le b_k    \le \bar{b}\,s_k,
+  \label{eq:indicators}
+\end{equation}
+with prescribed bounds $\bar{w}, \bar{b} > 0$.  The shared sparsity objective
+across all formulations is therefore
+\begin{equation}
+  \min \quad \sum_{i=1}^{d}\sum_{k=1}^{K} t_{ik} + \sum_{k=1}^{K} s_k.
+  \label{eq:obj}
+\end{equation}
+
+\subsection{ReLU encoding}
+
+Each pre-activation $\sum_i w_{ik}\,x_i^n + b_k$ is split as
+\begin{equation}
+  \sum_{i=1}^{d} w_{ik}\,x_i^n + b_k \;=\; p_k^n - q_k^n,
+  \qquad p_k^n,\,q_k^n \ge 0,
+  \label{eq:split}
+\end{equation}
+so that $\sigma(\cdot) = p_k^n$.  Complementarity $p_k^n q_k^n = 0$ is
+enforced via
+\begin{equation}
+  p_k^n \le M z_k^n, \qquad q_k^n \le M(1-z_k^n), \qquad z_k^n \in \{0,1\},
+  \label{eq:bigM}
+\end{equation}
+where $M = d\,\bar{w}\max_{n,i}|x_i^n| + \bar{b}$ is a valid big-M constant.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{MINLP-1: Baseline(Fischetti \& Jo)}
+\label{sec:minlp1}
+
+This is the baseline formulation that we derive directly from Fischetti \& Jo's work on representing activation function into a binary variable.
+The output constraint is bilinear in $v_k$ and $p_k^n$, making this an MINLP.\\
+Following this formulation, we have to run this MINLP 1 time with $3K(N+d+1)$ decision variables($2K(N+d+1)$ continuous, $K(N+d+1)$ binary)
+and $K(6N+6d+4)+2N$ inequality constraints($N+dK$ bilinear equality constraints).
+
+\paragraph{Decision variables.}
+\begin{itemize}
+  \item $w_{ik} \in [-\bar{w},\bar{w}]$ : input weight from feature $i$ to neuron $k$
+  \item $b_k   \in [-\bar{b},\bar{b}]$  : bias of neuron $k$
+  \item $v_k   \in [-\bar{v},\bar{v}]$  : output weight of neuron $k$
+  \item $p_k^n, q_k^n \ge 0$            : ReLU positive/negative parts
+  \item $z_k^n \in \{0,1\}$             : neuron activation Indicator
+  \item $u_{ik}$                        : $u_{ik}=w_{ik}v_k$
+  \item $t_{ik}, s_k \in \{0,1\}$       : sparsity indicators
+\end{itemize}
+
+\begin{subequations}
+\label{eq:minlp1}
+\begin{align}
+  \min_{\theta,p,q,z,u,t,s} \quad
+    & \sum_{i=1}^{d}\sum_{k=1}^{K} \textcolor{red}{t_{ik}} + \sum_{k=1}^{K} \textcolor{red}{s_k}
+      \label{eq:minlp1-obj} \\[4pt]
+  \text{s.t.} \quad
+    & \textbf{Output of Linear Combination}\\
+    & \sum_{i=1}^{d} \textcolor{red}{w_{ik}}\,\textcolor{blue}{x_i^n} + \textcolor{red}{b_k} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
+      && \forall\,n\in[N],k\in[K] \label{eq:minlp1-split} \\
+    & \textbf{Output of ReLU Activation}\\
+    & \textcolor{red}{p_k^n} ,\textcolor{red}{q_k^n} \ge 0, \quad \textcolor{red}{z_k^n} \in \{0,1\}
+      && \forall\,n\in[N],k\in[K]\\
+    & \textcolor{red}{p_k^n} \le M \textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M(1 - \textcolor{red}{z_k^n})
+      && \forall\,n\in[N],k\in[K] \label{eq:minlp1-bigM} \\
+    & \textbf{Exact Data Fitting}\\
+    & \sum_{k=1}^{K} \textcolor{red}{p_k^n}\,\textcolor{red}{v_k} = \textcolor{blue}{y^n}
+      && \forall\,n\in [N] \label{eq:minlp1-fit} \\
+    & \textbf{Nonzero Weight/Bias Indicator}\\
+    & \textcolor{red}{u_{ik}}=\textcolor{red}{w_{ik}}\textcolor{red}{v_k}
+      && \forall \,i\in[d],k\in[K] \\
+    & -\bar{u}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{u_{ik}} \le \bar{u}\,\textcolor{red}{t_{ik}}, \quad \textcolor{red}{t_{ik}} \in \{0,1\}
+      && \forall \,i\in[d],k\in[K] \\
+    & -\bar{b}\,\textcolor{red}{s_k} \le \textcolor{red}{b_k} \le \bar{b}\,\textcolor{red}{s_k}, \qquad \textcolor{red}{s_k} \in \{0,1\}
+      && \forall\,k \in[K]\label{eq:minlp1-sb} \\
+    & \textbf{(Bound on Weight)}\\
+    & -\bar{w} \le \textcolor{red}{w_{ik}} \le \bar{w}
+      && \forall \,i\in[d],k\in[K] \\
+    & -\bar{v} \le \textcolor{red}{v_k} \le \bar{v}
+      && \forall \,k\in[K]
+\end{align}
+\end{subequations}
+
+% TODO: one sentence on why this is an MINLP (bilinear term in
+%       \eqref{eq:minlp1-fit}) and what solver or relaxation strategy is used.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{MINLP-2: Normalized Output Weight}
+\label{sec:minlp2}
+
+From Lemma 1, we can normalize the output weight $v$ into a binary variable $\{-1,1\}$.
+From now on, we will only denote the changes in the formulation.
+There still exists a bilinearity in data fitting constraint.\\
+Following this formulation, we have to run this MINLP 1 time with $K(3N+2d+3)$ decision variables($K(2N+d+1)$ continuous, $K(N+d+2)$ binary)
+and $K(6N+2d+2)+2N$ inequality constraints($N$ bilinear equality constraints).
+
+% TODO: one paragraph describing the key idea (e.g., "normalise the output
+%       weights to {-1,+1} before solving; the bilinear term remains but the
+%       domain of v_k is restricted").
+
+\paragraph{Decision variables.}
+\begin{itemize}
+  \item $v_k   \in \{-1,+1\}$           : output weight of neuron $k$ \emph{(binary sign)}
+  \item $v'_k   \in \{0,1\}$           : $v_k=2v'_k -1$
+\end{itemize}
+
+\begin{subequations}
+\label{eq:minlp2}
+\begin{align}
+  \min_{W,b,v',p,q,z,t,s} \quad
+    & \sum_{i=1}^{d}\sum_{k=1}^{K} \textcolor{red}{t_{ik}} + \sum_{k=1}^{K} \textcolor{red}{s_k}
+      \label{eq:minlp1-obj} \\[4pt]
+  \text{s.t.} \quad
+    & \textbf{Output of Linear Combination}\\
+    & \sum_{i=1}^{d} \textcolor{red}{w_{ik}}\,\textcolor{blue}{x_i^n} + \textcolor{red}{b_k} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
+      && \forall\,n\in[N],k\in[K] \label{eq:minlp1-split} \\
+    & \textbf{Output of ReLU Activation}\\
+    & \textcolor{red}{p_k^n} ,\textcolor{red}{q_k^n} \ge 0, \quad \textcolor{red}{z_k^n} \in \{0,1\}
+      && \forall\,n\in[N],k\in[K]\\
+    & \textcolor{red}{p_k^n} \le M \textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M(1 - \textcolor{red}{z_k^n})
+      && \forall\,n\in[N],k\in[K] \label{eq:minlp1-bigM} \\
+    & \textbf{Exact Data Fitting}\\
+    & \sum_{k=1}^{K} \textcolor{red}{p_k^n}\,(2 \,\textcolor{red}{v'_k}-1) = \textcolor{blue}{y^n}, \quad \textcolor{red}{v'_k} \in \{0,1\}
+      && \forall\,n\in [N] \label{eq:minlp1-fit} \\
+    & \textbf{Nonzero Weight/Bias Indicator}\\
+    & -\bar{w}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{w_{ik}} \le \bar{w}\,\textcolor{red}{t_{ik}}, \quad \textcolor{red}{t_{ik}} \in \{0,1\}
+      && \forall \,i\in[d],k\in[K] \\
+    & -\bar{b}\,\textcolor{red}{s_k} \le \textcolor{red}{b_k} \le \bar{b}\,\textcolor{red}{s_k}, \qquad \textcolor{red}{s_k} \in \{0,1\}
+      && \forall\,k \in[K]\label{eq:minlp1-sb}
+\end{align}
+\end{subequations}
+
+% TODO: remark on what makes this formulation different from MINLP-1.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{MILP-1: McCormick}
+\label{sec:milp1}
+
+We apply McCormick envelopes to linearise the bilinear term $p_k^n \, v_k$.
+
+
+\paragraph{Decision variables.}
+\begin{itemize}
+  \item $r_k^n$ : Auxiliary Variable ($r_k^n=p_k^n \, v'_k$)
+\end{itemize}
+
+\begin{subequations}
+\label{eq:milp1}
+\begin{align}
+  \min_{W,b,v',p,q,z,r,t,s} \quad
+    & \sum_{i=1}^{d}\sum_{k=1}^{K} \textcolor{red}{t_{ik}} + \sum_{k=1}^{K} \textcolor{red}{s_k}
+      \label{eq:minlp1-obj} \\[4pt]
+  \text{s.t.} \quad
+    & \textbf{Output of Linear Combination}\\
+    & \sum_{i=1}^{d} \textcolor{red}{w_{ik}}\,\textcolor{blue}{x_i^n} + \textcolor{red}{b_k} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
+      && \forall\,n\in[N],k\in[K] \label{eq:minlp1-split} \\
+    & \textbf{Output of ReLU Activation}\\
+    & \textcolor{red}{p_k^n} ,\textcolor{red}{q_k^n} \ge 0, \quad \textcolor{red}{z_k^n} \in \{0,1\}
+      && \forall\,n\in[N],k\in[K]\\
+    & \textcolor{red}{p_k^n} \le M \textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M(1 - \textcolor{red}{z_k^n})
+      && \forall\,n\in[N],k\in[K] \label{eq:minlp1-bigM} \\
+    & \textbf{Exact Data Fitting}\\
+    & \sum^{K}_{k=1} 2\textcolor{red}{r^n_k}-\textcolor{red}{p^n_k} \;=\; \textcolor{blue}{y^n}
+      && \forall\,n\in [N] \label{eq:minlp1-fit} \\
+    & \textbf{McCormick Constraints}\\
+    & 0\le \textcolor{red}{r^n_k} \le M\textcolor{red}{v_k'}
+      && \forall n \in [N], \forall k \in [K]\\
+    & \textcolor{red}{p^n_k} - M(1-v_k')\le \textcolor{red}{r^n_k} \le \textcolor{red}{p^n_k}
+      && \forall n \in [N], \forall k \in [K]\\
+    & \textbf{Nonzero Weight/Bias Indicator}\\
+    & -\bar{w}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{w_{ik}} \le \bar{w}\,\textcolor{red}{t_{ik}}, \quad \textcolor{red}{t_{ik}} \in \{0,1\}
+      && \forall \,i\in[d],k\in[K] \\
+    & -\bar{b}\,\textcolor{red}{s_k} \le \textcolor{red}{b_k} \le \bar{b}\,\textcolor{red}{s_k}, \qquad \textcolor{red}{s_k} \in \{0,1\}
+      && \forall\,k \in[K]\label{eq:minlp1-sb}
+\end{align}
+\end{subequations}
+
+% TODO: remark on the McCormick relaxation quality and how it compares to the
+%       MINLP formulations.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{MILP-2: Symmetry Handling 1(Output Weight Enumeration)}
+\label{sec:milp2}
+
+Since neurons are interchangeable up to permutation, any optimal solution
+has an equivalent with the output weights sorted into a canonical sign pattern.
+We exploit this by fixing $v$ to each of the $K+1$ patterns
+$v^{(0)}, \ldots, v^{(K)}$ and solving a separate MILP for each.
+Because $v_k$ is a known constant in each sub-problem, the bilinear term
+$v_k \cdot p_k^n$ becomes linear, eliminating the nonlinearity entirely.
+Following this formulation, we have to run $K+1$ MILPs, each with
+$K(3N+2d+2)$ decision variables ($K(2N+1)$ continuous, $K(N+d+1)$ binary)
+and $K(6N+2d+2)+2N$ constraints (all linear).
+
+\paragraph{Decision variables (for fixed $v = v^{(k')}$).}
+\begin{itemize}
+  \item $w_{ik} \in [-\bar{w},\bar{w}]$ : input weight from feature $i$ to neuron $k$
+  \item $b_k   \in [-\bar{b},\bar{b}]$  : bias of neuron $k$
+  \item $v_k   \in \{-1,+1\}$           : output weight \emph{(fixed constant)}
+  \item $p_k^n, q_k^n \ge 0$            : ReLU positive/negative parts
+  \item $z_k^n \in \{0,1\}$             : neuron activation indicator
+  \item $t_{ik}, s_k \in \{0,1\}$       : sparsity indicators
+\end{itemize}
+
+For each $k' \in \{0,\ldots,K\}$ define the canonical sign pattern
+\begin{equation}
+  v^{(k')} = (\underbrace{-1,\ldots,-1}_{k'},\;
+              \underbrace{+1,\ldots,+1}_{K-k'}),
+  \label{eq:canonical}
+\end{equation}
+and solve the following MILP with $v = v^{(k')}$ fixed:
+
+\begin{subequations}
+\label{eq:milp2}
+\begin{align}
+  \min_{W,b,p,q,z,t,s} \quad
+    & \sum_{i=1}^{d}\sum_{k=1}^{K} \textcolor{red}{t_{ik}} + \sum_{k=1}^{K} \textcolor{red}{s_k}
+      \label{eq:milp2-obj} \\[4pt]
+  \text{s.t.} \quad
+    & \textbf{Output of Linear Combination}\\
+    & \sum_{i=1}^{d} \textcolor{red}{w_{ik}}\,\textcolor{blue}{x_i^n} + \textcolor{red}{b_k} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
+      && \forall\,n\in[N],k\in[K] \label{eq:milp2-split} \\
+    & \textbf{Output of ReLU Activation}\\
+    & \textcolor{red}{p_k^n},\,\textcolor{red}{q_k^n} \ge 0,\quad \textcolor{red}{z_k^n} \in \{0,1\}
+      && \forall\,n\in[N],k\in[K] \\
+    & \textcolor{red}{p_k^n} \le M\textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M(1-\textcolor{red}{z_k^n})
+      && \forall\,n\in[N],k\in[K] \label{eq:milp2-bigM} \\
+    & \textbf{Exact Data Fitting}\\
+    & \sum_{k=1}^{K} v_k^{(k')}\,\textcolor{red}{p_k^n} = \textcolor{blue}{y^n}
+      && \forall\,n\in[N] \label{eq:milp2-fit} \\
+    & \textbf{Nonzero Weight/Bias Indicator}\\
+    & -\bar{w}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{w_{ik}} \le \bar{w}\,\textcolor{red}{t_{ik}},\quad \textcolor{red}{t_{ik}} \in \{0,1\}
+      && \forall\,i\in[d],k\in[K] \label{eq:milp2-tw} \\
+    & -\bar{b}\,\textcolor{red}{s_k} \le \textcolor{red}{b_k} \le \bar{b}\,\textcolor{red}{s_k},\qquad \textcolor{red}{s_k} \in \{0,1\}
+      && \forall\,k\in[K] \label{eq:milp2-sb}
+\end{align}
+\end{subequations}
+
+The overall MILP-2 solution is
+$\min_{k' \in \{0,\ldots,K\}} \mathrm{OPT}(k')$, where $\mathrm{OPT}(k')$
+denotes the optimal value of sub-problem $k'$.
+Each sub-problem is a pure MILP with no bilinear terms, so standard
+branch-and-bound solvers apply directly.  The LP relaxation is tighter than
+MILP-1 because no McCormick auxiliary variables are needed.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{MILP-3: Symmetry Handling 2(Lexmin)}
+\label{sec:milp3}
+
+MILP-2 requires solving $K+1$ separate sub-problems.  MILP-3 replaces the
+external enumeration with a single MILP by treating $v'_k \in \{0,1\}$ as a
+decision variable and enforcing the ordering constraint
+$v'_1 \ge v'_2 \ge \cdots \ge v'_K$.
+This \emph{lexicographic} constraint ensures that the output-weight sign
+pattern is always in canonical (non-increasing) order, making any two
+permutation-equivalent solutions indistinguishable in feasibility---effectively
+selecting exactly one representative from each equivalence class.
+The auxiliary variable $r_k^n = v'_k \cdot p_k^n$ from MILP-1 is retained to
+linearise the remaining bilinear term.
+Following this formulation, we have to run this MILP 1 time with
+$K(4N+d+2)$ decision variables ($K(2N+1)$ continuous, $K(2N+d+1)$ binary)
+and $K(8N+2d+3)+2N$ constraints (all linear).
+
+\paragraph{Decision variables.}
+\begin{itemize}
+  \item $w_{ik} \in [-\bar{w},\bar{w}]$ : input weight from feature $i$ to neuron $k$
+  \item $b_k   \in [-\bar{b},\bar{b}]$  : bias of neuron $k$
+  \item $v'_k  \in \{0,1\}$             : binary output weight ($v_k = 2v'_k - 1$)
+  \item $p_k^n, q_k^n \ge 0$            : ReLU positive/negative parts
+  \item $r_k^n \ge 0$                   : McCormick auxiliary ($r_k^n = v'_k\,p_k^n$)
+  \item $z_k^n \in \{0,1\}$             : neuron activation indicator
+  \item $t_{ik}, s_k \in \{0,1\}$       : sparsity indicators
+\end{itemize}
+
+\begin{subequations}
+\label{eq:milp3}
+\begin{align}
+  \min_{W,b,v',p,q,z,r,t,s} \quad
+    & \sum_{i=1}^{d}\sum_{k=1}^{K} \textcolor{red}{t_{ik}} + \sum_{k=1}^{K} \textcolor{red}{s_k}
+      \label{eq:milp3-obj} \\[4pt]
+  \text{s.t.} \quad
+    & \textbf{Output of Linear Combination}\\
+    & \sum_{i=1}^{d} \textcolor{red}{w_{ik}}\,\textcolor{blue}{x_i^n} + \textcolor{red}{b_k} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
+      && \forall\,n\in[N],k\in[K] \label{eq:milp3-split} \\
+    & \textbf{Output of ReLU Activation}\\
+    & \textcolor{red}{p_k^n},\,\textcolor{red}{q_k^n} \ge 0,\quad \textcolor{red}{z_k^n} \in \{0,1\}
+      && \forall\,n\in[N],k\in[K] \\
+    & \textcolor{red}{p_k^n} \le M\textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M(1-\textcolor{red}{z_k^n})
+      && \forall\,n\in[N],k\in[K] \label{eq:milp3-bigM} \\
+    & \textbf{Exact Data Fitting}\\
+    & \sum_{k=1}^{K}\bigl(2\textcolor{red}{r_k^n} - \textcolor{red}{p_k^n}\bigr) = \textcolor{blue}{y^n}
+      && \forall\,n\in[N] \label{eq:milp3-fit} \\
+    & \textbf{McCormick Constraints}\\
+    & 0 \le \textcolor{red}{r_k^n} \le M\textcolor{red}{v'_k}
+      && \forall\,n\in[N],k\in[K] \\
+    & \textcolor{red}{p_k^n} - M(1-\textcolor{red}{v'_k}) \le \textcolor{red}{r_k^n} \le \textcolor{red}{p_k^n}
+      && \forall\,n\in[N],k\in[K] \label{eq:milp3-mc} \\
+    & \textbf{Lexicographic Symmetry Breaking}\\
+    & \textcolor{red}{v'_k} \ge \textcolor{red}{v'_{k+1}}
+      && \forall\,k\in[K-1] \label{eq:milp3-lex} \\
+    & \textbf{Nonzero Weight/Bias Indicator}\\
+    & -\bar{w}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{w_{ik}} \le \bar{w}\,\textcolor{red}{t_{ik}},\quad \textcolor{red}{t_{ik}} \in \{0,1\}
+      && \forall\,i\in[d],k\in[K] \label{eq:milp3-tw} \\
+    & -\bar{b}\,\textcolor{red}{s_k} \le \textcolor{red}{b_k} \le \bar{b}\,\textcolor{red}{s_k},\qquad \textcolor{red}{s_k} \in \{0,1\}
+      && \forall\,k\in[K] \label{eq:milp3-sb}
+\end{align}
+\end{subequations}
+
+The single ordering constraint \eqref{eq:milp3-lex} replaces the $K+1$
+enumeration loop of MILP-2, keeping the formulation as a single MILP while
+still guaranteeing that only the canonical sign ordering is feasible for any
+optimal solution.

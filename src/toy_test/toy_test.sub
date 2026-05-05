@@ -1,0 +1,17 @@
+container_image = osdf://chtc/staging/clee658/gurobi_nn1.sif
+
+log    = toy_test.log
+error  = toy_test.err
+output = toy_test.out
+
+executable = toy_test.sh
+
+should_transfer_files   = Yes
+when_to_transfer_output = ON_EXIT
+transfer_input_files    = toy_test.py
+
+request_cpus   = 1
+request_memory = 2GB
+request_disk   = 2GB
+
+queue 1

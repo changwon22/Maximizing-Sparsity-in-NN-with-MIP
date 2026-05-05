@@ -1,0 +1,59 @@
+
+Gurobi 11.0.3 (linux64) logging started Wed Apr 29 13:18:02 2026
+
+Set parameter LogFile to value "result/MILP2_N10_d3_dgm6_seed6/MILP2_N10_d3_dgm6_seed6_gurobi_k5.log"
+Gurobi Optimizer version 11.0.3 build v11.0.3rc0 (linux64 - "Debian GNU/Linux 11 (bullseye)")
+
+CPU model: AMD EPYC 7763 64-Core Processor, instruction set [SSE2|AVX|AVX2]
+Thread count: 128 physical cores, 256 logical processors, using up to 32 threads
+
+Optimize a model with 390 rows, 380 columns and 1220 nonzeros
+Model fingerprint: 0x62148369
+Variable types: 240 continuous, 140 integer (140 binary)
+Coefficient statistics:
+  Matrix range     [1e-01, 8e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e-01, 1e+00]
+  RHS range        [1e+00, 1e+01]
+Presolve time: 0.01s
+Presolved: 390 rows, 380 columns, 1220 nonzeros
+Variable types: 240 continuous, 140 integer (140 binary)
+Found heuristic solution: objective 40.0000000
+Found heuristic solution: objective 38.0000000
+
+Root relaxation: objective 0.000000e+00, 149 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0   29   38.00000    0.00000   100%     -    0s
+H    0     0                      37.0000000    0.00000   100%     -    0s
+     0     0    1.88692    0   36   37.00000    1.88692  94.9%     -    0s
+H    0     0                      12.0000000    2.79235  76.7%     -    0s
+     0     0    2.79235    0   35   12.00000    2.79235  76.7%     -    0s
+     0     0    2.79235    0   34   12.00000    2.79235  76.7%     -    0s
+H    0     0                      10.0000000    5.49989  45.0%     -    0s
+     0     0    5.49989    0   21   10.00000    5.49989  45.0%     -    0s
+H    0     0                       8.0000000    5.75979  28.0%     -    0s
+     0     0    5.75979    0   16    8.00000    5.75979  28.0%     -    0s
+     0     0    5.75979    0   13    8.00000    5.75979  28.0%     -    0s
+     0     0    6.45089    0   27    8.00000    6.45089  19.4%     -    0s
+     0     0     cutoff    0         8.00000    8.00000  0.00%     -    0s
+
+Cutting planes:
+  Gomory: 19
+  Cover: 4
+  Implied bound: 1
+  Clique: 1
+  MIR: 56
+  Flow cover: 12
+  Network: 1
+  Relax-and-lift: 2
+
+Explored 1 nodes (775 simplex iterations) in 0.10 seconds (0.03 work units)
+Thread count was 32 (of 256 available processors)
+
+Solution count 6: 8 10 12 ... 40
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 8.000000000000e+00, best bound 8.000000000000e+00, gap 0.0000%

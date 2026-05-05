@@ -1,0 +1,65 @@
+Set parameter TokenServer to value "gurobi.chtc.wisc.edu"
+Set parameter TimeLimit to value 1800
+Set parameter LogFile to value "result/MILP2_N5_d3_dgm6_seed1/MILP2_N5_d3_dgm6_seed1_gurobi_k2.log"
+Gurobi Optimizer version 11.0.3 build v11.0.3rc0 (linux64 - "Debian GNU/Linux 11 (bullseye)")
+
+CPU model: AMD EPYC 7763 64-Core Processor, instruction set [SSE2|AVX|AVX2]
+Thread count: 128 physical cores, 256 logical processors, using up to 32 threads
+
+Optimize a model with 120 rows, 115 columns and 340 nonzeros
+Model fingerprint: 0x5c7c2efe
+Variable types: 70 continuous, 45 integer (45 binary)
+Coefficient statistics:
+  Matrix range     [1e-01, 2e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e-01, 1e+00]
+  RHS range        [1e-01, 2e+01]
+Presolve removed 6 rows and 6 columns
+Presolve time: 0.02s
+Presolved: 114 rows, 109 columns, 332 nonzeros
+Variable types: 66 continuous, 43 integer (43 binary)
+
+Root relaxation: objective 1.929668e+00, 58 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    1.92967    0    5          -    1.92967      -     -    0s
+H    0     0                       6.0000000    1.92967  67.8%     -    0s
+     0     0    2.44992    0    8    6.00000    2.44992  59.2%     -    0s
+     0     0    3.77214    0    9    6.00000    3.77214  37.1%     -    0s
+     0     0    3.84247    0    7    6.00000    3.84247  36.0%     -    0s
+     0     0    3.84247    0    8    6.00000    3.84247  36.0%     -    0s
+     0     0    4.00000    0    6    6.00000    4.00000  33.3%     -    0s
+     0     0    4.00000    0    6    6.00000    4.00000  33.3%     -    0s
+     0     0    4.00000    0    4    6.00000    4.00000  33.3%     -    0s
+     0     0    4.39191    0    6    6.00000    4.39191  26.8%     -    0s
+     0     0    4.39191    0    8    6.00000    4.39191  26.8%     -    0s
+     0     0    4.47432    0    6    6.00000    4.47432  25.4%     -    0s
+     0     0    4.47432    0    6    6.00000    4.47432  25.4%     -    0s
+     0     0    4.84247    0    6    6.00000    4.84247  19.3%     -    0s
+     0     0    4.84247    0    5    6.00000    4.84247  19.3%     -    0s
+     0     0    4.84247    0   10    6.00000    4.84247  19.3%     -    0s
+     0     0    4.84247    0    5    6.00000    4.84247  19.3%     -    0s
+     0     0    4.84247    0    6    6.00000    4.84247  19.3%     -    0s
+     0     0    4.84247    0    8    6.00000    4.84247  19.3%     -    0s
+     0     0    4.84247    0    8    6.00000    4.84247  19.3%     -    0s
+     0     0    4.84247    0    8    6.00000    4.84247  19.3%     -    0s
+     0     0    6.00000    0   12    6.00000    6.00000  0.00%     -    0s
+
+Cutting planes:
+  Gomory: 2
+  Cover: 3
+  Implied bound: 1
+  MIR: 14
+  Flow cover: 3
+
+Explored 1 nodes (356 simplex iterations) in 0.16 seconds (0.02 work units)
+Thread count was 32 (of 256 available processors)
+
+Solution count 1: 6 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 6.000000000000e+00, best bound 6.000000000000e+00, gap 0.0000%
+obj=6.0  status=2  nodes=1
+Saved to: result/MILP2_N5_d3_dgm6_seed1/

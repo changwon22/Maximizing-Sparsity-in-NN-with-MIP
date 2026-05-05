@@ -1,0 +1,66 @@
+Set parameter TokenServer to value "gurobi.chtc.wisc.edu"
+Set parameter NonConvex to value 2
+Set parameter LogFile to value "result/MINLP2_N5_d3_dgm2_seed1/MINLP2_N5_d3_dgm2_seed1.log"
+Set parameter TimeLimit to value 1800
+Warning: Q constraint 0 doesn't have a name
+Gurobi Optimizer version 11.0.3 build v11.0.3rc0 (linux64 - "Debian GNU/Linux 11 (bullseye)")
+
+CPU model: AMD EPYC 7763 64-Core Processor, instruction set [SSE2|AVX|AVX2]
+Thread count: 128 physical cores, 256 logical processors, using up to 32 threads
+
+Optimize a model with 115 rows, 120 columns and 330 nonzeros
+Model fingerprint: 0x475ce09e
+Model has 5 quadratic constraints
+Variable types: 70 continuous, 50 integer (50 binary)
+Coefficient statistics:
+  Matrix range     [1e-01, 5e+00]
+  QMatrix range    [2e+00, 2e+00]
+  QLMatrix range   [1e+00, 1e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e-01, 1e+00]
+  RHS range        [8e-01, 1e+00]
+  QRHS range       [2e-02, 8e-01]
+Presolve time: 0.01s
+Presolved: 195 rows, 145 columns, 555 nonzeros
+Variable types: 95 continuous, 50 integer (50 binary)
+
+Root relaxation: objective 0.000000e+00, 54 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0    6          -    0.00000      -     -    0s
+     0     0    0.00000    0   11          -    0.00000      -     -    0s
+     0     0    0.00000    0   10          -    0.00000      -     -    0s
+H    0     0                       9.0000000    0.00000   100%     -    0s
+     0     0    0.73808    0    7    9.00000    0.73808  91.8%     -    0s
+     0     0    0.98411    0    7    9.00000    0.98411  89.1%     -    0s
+     0     0    1.14813    0   18    9.00000    1.14813  87.2%     -    0s
+     0     0    1.21483    0   11    9.00000    1.21483  86.5%     -    0s
+     0     0    1.32954    0   16    9.00000    1.32954  85.2%     -    0s
+     0     0    1.47616    0   13    9.00000    1.47616  83.6%     -    0s
+     0     0    1.47616    0   13    9.00000    1.47616  83.6%     -    0s
+     0     0    1.47616    0   13    9.00000    1.47616  83.6%     -    0s
+     0     0    1.47616    0   14    9.00000    1.47616  83.6%     -    0s
+     0     0    1.48330    0   21    9.00000    1.48330  83.5%     -    0s
+     0     0    1.48330    0   11    9.00000    1.48330  83.5%     -    0s
+     0     2    1.48330    0   11    9.00000    1.48330  83.5%     -    0s
+H  170   158                       8.0000000    1.62134  79.7%  21.4    0s
+ 61274  7556    5.11963   38   35    8.00000    4.63489  42.1%  17.5    5s
+
+Cutting planes:
+  Gomory: 14
+  Cover: 7
+  MIR: 139
+  Flow cover: 137
+  Inf proof: 6
+
+Explored 63176 nodes (1115729 simplex iterations) in 5.53 seconds (3.09 work units)
+Thread count was 32 (of 256 available processors)
+
+Solution count 3: 8 8 9 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 8.000000000000e+00, best bound 8.000000000000e+00, gap 0.0000%
+obj=8.0  status=2  nodes=63176
+Saved to: result/MINLP2_N5_d3_dgm2_seed1/

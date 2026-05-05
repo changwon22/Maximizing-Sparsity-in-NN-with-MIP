@@ -1,0 +1,113 @@
+000 (6258963.017.000) 2026-04-29 13:16:00 Job submitted from host: <128.105.68.112:9618?addrs=128.105.68.112-9618+[2607-f388-2200-100-eaeb-d3ff-fea3-4202]-9618&alias=ap2001.chtc.wisc.edu&noUDP&sock=schedd_9001_840b>
+...
+040 (6258963.017.000) 2026-04-29 13:17:38 Started transferring input files
+	Transferring to host: <128.105.69.232:9618?addrs=128.105.69.232-9618+[2607-f388-2200-100-eaeb-d3ff-fe40-2054]-9618&alias=e2615.chtc.wisc.edu&noUDP&sock=slot1_43_1481613_2432_139963>
+...
+040 (6258963.017.000) 2026-04-29 13:17:49 Finished transferring input files
+...
+001 (6258963.017.000) 2026-04-29 13:17:49 Job executing on host: <128.105.69.232:9618?addrs=128.105.69.232-9618+[2607-f388-2200-100-eaeb-d3ff-fe40-2054]-9618&alias=e2615.chtc.wisc.edu&noUDP&sock=startd_14154_0b92>
+	SlotName: slot1_43@e2615.chtc.wisc.edu
+	CondorScratchDir = "/var/lib/condor/execute/slot1/dir_519811/scratch"
+	Cpus = 4
+	Disk = 4194304
+	GPUs = 0
+	IoHeavy = 0
+	Memory = 8192
+...
+021 (6258963.017.000) 2026-04-29 13:17:49 Error from starter on slot1_43@e2615.chtc.wisc.edu:
+	Singularity test failed:FATAL:   container creation failed: image driver mount failure: image driver squashfuse_ll instance exited with error: squashfuse_ll exited: Something went wrong trying to read the squashfs image.
+	Code 45 Subcode -1000
+...
+004 (6258963.017.000) 2026-04-29 13:17:59 Job was evicted. Code 45 Subcode -1000
+	(0) CPU times
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+	0  -  Run Bytes Sent By Job
+	203133042  -  Run Bytes Received By Job
+	Reason: Error from slot1_43@e2615.chtc.wisc.edu: Singularity test failed:FATAL:   container creation failed: image driver mount failure: image driver squashfuse_ll instance exited with error: squashfuse_ll exited: Something went wrong trying to read the squashfs image.
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :                 4         4 
+	   Disk (KB)            :       32  4194304   4194304 
+	   GPUs                 :                           0 
+	   IoHeavy              :                           0 
+	   Memory (MB)          :              8192      8192 
+	   TimeSlotBusy (s)     :       11                    
+...
+040 (6258963.017.000) 2026-04-29 13:18:11 Started transferring input files
+	Transferring to host: <128.105.69.130:9618?addrs=128.105.69.130-9618+[2607-f388-2200-100-1270-fdff-fe56-c364]-9618&alias=e4079.chtc.wisc.edu&noUDP&sock=slot1_12_125694_8b30_14600>
+...
+040 (6258963.017.000) 2026-04-29 13:18:23 Finished transferring input files
+...
+001 (6258963.017.000) 2026-04-29 13:18:23 Job executing on host: <128.105.69.130:9618?addrs=128.105.69.130-9618+[2607-f388-2200-100-1270-fdff-fe56-c364]-9618&alias=e4079.chtc.wisc.edu&noUDP&sock=startd_10483_0b66>
+	SlotName: slot1_12@e4079.chtc.wisc.edu
+	CondorScratchDir = "/var/lib/condor/execute/slot1/dir_1233712/scratch"
+	Cpus = 4
+	Disk = 4194304
+	GPUs = 0
+	IoHeavy = 0
+	Memory = 8192
+...
+021 (6258963.017.000) 2026-04-29 13:18:23 Error from starter on slot1_12@e4079.chtc.wisc.edu:
+	Singularity test failed:source: /.singularity.d/env/90-environment.sh:18:18: reached EOF without closing quote '
+	Code 45 Subcode -1000
+...
+004 (6258963.017.000) 2026-04-29 13:18:33 Job was evicted. Code 45 Subcode -1000
+	(0) CPU times
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+	0  -  Run Bytes Sent By Job
+	203133042  -  Run Bytes Received By Job
+	Reason: Error from slot1_12@e4079.chtc.wisc.edu: Singularity test failed:source: /.singularity.d/env/90-environment.sh:18:18: reached EOF without closing quote '
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :                 4         4 
+	   Disk (KB)            :       32  4194304   4194304 
+	   GPUs                 :                           0 
+	   IoHeavy              :                           0 
+	   Memory (MB)          :              8192      8192 
+	   TimeSlotBusy (s)     :       12                    
+...
+040 (6258963.017.000) 2026-04-29 13:19:00 Started transferring input files
+	Transferring to host: <128.105.69.172:9618?addrs=128.105.69.172-9618+[2607-f388-2200-100-1270-fdff-fe56-7104]-9618&alias=e2555.chtc.wisc.edu&noUDP&sock=slot1_16_90967_3b0c_13649>
+...
+040 (6258963.017.000) 2026-04-29 13:19:14 Finished transferring input files
+...
+001 (6258963.017.000) 2026-04-29 13:19:14 Job executing on host: <128.105.69.172:9618?addrs=128.105.69.172-9618+[2607-f388-2200-100-1270-fdff-fe56-7104]-9618&alias=e2555.chtc.wisc.edu&noUDP&sock=startd_14822_3cd5>
+	SlotName: slot1_16@e2555.chtc.wisc.edu
+	CondorScratchDir = "/var/lib/condor/execute/slot1/dir_1006294/scratch"
+	Cpus = 4
+	Disk = 4194304
+	GPUs = 0
+	IoHeavy = 0
+	Memory = 8192
+...
+006 (6258963.017.000) 2026-04-29 13:19:22 Image size of job updated: 232856
+	228  -  MemoryUsage of job (MB)
+	232856  -  ResidentSetSize of job (KB)
+...
+006 (6258963.017.000) 2026-04-29 13:19:27 Image size of job updated: 232860
+	228  -  MemoryUsage of job (MB)
+	232856  -  ResidentSetSize of job (KB)
+...
+040 (6258963.017.000) 2026-04-29 13:19:27 Started transferring output files
+...
+040 (6258963.017.000) 2026-04-29 13:19:27 Finished transferring output files
+...
+005 (6258963.017.000) 2026-04-29 13:19:27 Job terminated.
+	(1) Normal termination (return value 0)
+		Usr 0 00:00:12, Sys 0 00:00:01  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+		Usr 0 00:00:12, Sys 0 00:00:01  -  Total Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Total Local Usage
+	34272  -  Run Bytes Sent By Job
+	663621746  -  Run Bytes Received By Job
+	34272  -  Total Bytes Sent By Job
+	1069887830  -  Total Bytes Received By Job
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :                 4         4 
+	   Disk (KB)            :   648139  4194304   4194304 
+	   GPUs                 :                           0 
+	   IoHeavy              :                           0 
+	   Memory (MB)          :      228     8192      8192 
+	   TimeExecute (s)      :       13                    
+	   TimeSlotBusy (s)     :       27                    
+...

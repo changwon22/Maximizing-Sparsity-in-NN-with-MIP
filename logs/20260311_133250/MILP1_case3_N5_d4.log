@@ -1,0 +1,55 @@
+
+Gurobi 12.0.1 (mac64[arm]) logging started Wed Mar 11 14:57:09 2026
+
+Set parameter LogFile to value "logs/20260311_133250/MILP1_case3_N5_d4.log"
+Set parameter TimeLimit to value 300
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (mac64[arm] - Darwin 25.2.0 25C56)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 10 threads
+
+Non-default parameters:
+TimeLimit  300
+
+Optimize a model with 205 rows, 155 columns and 600 nonzeros
+Model fingerprint: 0x718e0e36
+Variable types: 100 continuous, 55 integer (55 binary)
+Coefficient statistics:
+  Matrix range     [1e-02, 1e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 2e+00]
+  RHS range        [4e-01, 1e+01]
+Presolve time: 0.00s
+Presolved: 205 rows, 155 columns, 600 nonzeros
+Variable types: 100 continuous, 55 integer (55 binary)
+
+Root relaxation: objective 0.000000e+00, 47 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0    5          -    0.00000      -     -    0s
+     0     0    0.00000    0   12          -    0.00000      -     -    0s
+     0     0    0.00000    0    9          -    0.00000      -     -    0s
+H    0     0                      11.0000000    0.00000   100%     -    0s
+H    0     0                       9.0000000    0.00000   100%     -    0s
+     0     0    0.00000    0    8    9.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    8    9.00000    0.00000   100%     -    0s
+     0     2    1.00000    0    8    9.00000    1.00000  88.9%     -    0s
+H  137   158                       6.0000000    1.00000  83.3%  11.6    0s
+H  252   220                       5.0000000    1.00000  80.0%  11.8    0s
+
+Cutting planes:
+  Gomory: 2
+  Cover: 2
+  MIR: 29
+  Flow cover: 8
+  RLT: 1
+
+Explored 44946 nodes (517594 simplex iterations) in 1.56 seconds (2.26 work units)
+Thread count was 10 (of 10 available processors)
+
+Solution count 4: 5 6 9 11 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 5.000000000000e+00, best bound 5.000000000000e+00, gap 0.0000%

@@ -1,0 +1,75 @@
+
+Gurobi 12.0.1 (mac64[arm]) logging started Wed Mar 11 15:39:39 2026
+
+Set parameter LogFile to value "logs/20260311_133250/MILP1_case3_N6_d5.log"
+Set parameter TimeLimit to value 300
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (mac64[arm] - Darwin 25.2.0 25C56)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 10 threads
+
+Non-default parameters:
+TimeLimit  300
+
+Optimize a model with 294 rows, 222 columns and 900 nonzeros
+Model fingerprint: 0x59e6e9dd
+Variable types: 144 continuous, 78 integer (78 binary)
+Coefficient statistics:
+  Matrix range     [4e-02, 8e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 2e+00]
+  RHS range        [3e-01, 8e+01]
+Presolve time: 0.00s
+Presolved: 294 rows, 222 columns, 900 nonzeros
+Variable types: 144 continuous, 78 integer (78 binary)
+Found heuristic solution: objective 36.0000000
+Found heuristic solution: objective 35.0000000
+
+Root relaxation: objective 0.000000e+00, 108 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0    9   35.00000    0.00000   100%     -    0s
+H    0     0                      34.0000000    0.00000   100%     -    0s
+H    0     0                      33.0000000    0.00000   100%     -    0s
+     0     0    0.00000    0   12   33.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    9   33.00000    0.00000   100%     -    0s
+H    0     0                      10.0000000    0.00000   100%     -    0s
+H    0     0                       9.0000000    0.00000   100%     -    0s
+H    0     0                       8.0000000    0.00000   100%     -    0s
+     0     0    0.00000    0    8    8.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    8    8.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    8    8.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    6    8.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    9    8.00000    0.00000   100%     -    0s
+     0     0    0.00000    0    9    8.00000    0.00000   100%     -    0s
+     0     2    1.00000    0    9    8.00000    1.00000  87.5%     -    0s
+H  237   233                       7.0000000    1.00000  85.7%  20.1    0s
+H  262   233                       6.0000000    1.00000  83.3%  20.1    0s
+ 101308 29678    2.28695   35    9    6.00000    2.15760  64.0%  20.4    5s
+ 228264 74128    3.16041   42    9    6.00000    2.60609  56.6%  20.5   10s
+ 358316 113611    4.02058   46    7    6.00000    2.88694  51.9%  20.3   15s
+ 486491 150964     cutoff   62         6.00000    3.00000  50.0%  20.4   20s
+ 612790 187932    4.55873   48    6    6.00000    3.02237  49.6%  20.6   25s
+ 739612 223149     cutoff   50         6.00000    3.12109  48.0%  20.4   30s
+ 783510 234436    4.94732   47    5    6.00000    3.15461  47.4%  20.4 1024s
+
+Cutting planes:
+  Learned: 3
+  Gomory: 23
+  Cover: 1
+  Projected implied bound: 1
+  MIR: 106
+  Flow cover: 61
+  Inf proof: 1
+  RLT: 3
+  Relax-and-lift: 4
+
+Explored 784571 nodes (15968282 simplex iterations) in 1024.65 seconds (61.94 work units)
+Thread count was 10 (of 10 available processors)
+
+Solution count 9: 6 7 8 ... 36
+
+Time limit reached
+Best objective 6.000000000000e+00, best bound 4.000000000000e+00, gap 33.3333%

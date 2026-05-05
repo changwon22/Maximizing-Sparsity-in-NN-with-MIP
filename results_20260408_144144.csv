@@ -1,0 +1,2 @@
+model,sparsity,time_s,nodes,status,log_file
+MILP2,6.0,24.558,378315,optimal,logs/20260408_144144/MILP2_case1_N6_d4.log

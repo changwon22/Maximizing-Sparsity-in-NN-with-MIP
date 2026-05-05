@@ -1,0 +1,55 @@
+
+Gurobi 11.0.3 (linux64) logging started Wed Apr 29 13:37:43 2026
+
+Set parameter LogFile to value "result/MILP3_N7_d3_dgm6_seed2/MILP3_N7_d3_dgm6_seed2_gurobi_k3.log"
+Gurobi Optimizer version 11.0.3 build v11.0.3rc0 (linux64 - "Debian GNU/Linux 11 (bullseye)")
+
+CPU model: AMD EPYC 7763 64-Core Processor, instruction set [SSE2|AVX|AVX2]
+Thread count: 128 physical cores, 256 logical processors, using up to 32 threads
+
+Optimize a model with 222 rows, 210 columns and 689 nonzeros
+Model fingerprint: 0x1f337ff3
+Variable types: 133 continuous, 77 integer (77 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 1e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [3e-01, 7e+00]
+  RHS range        [2e+00, 6e+00]
+Presolve removed 7 rows and 7 columns
+Presolve time: 0.02s
+Presolved: 215 rows, 203 columns, 681 nonzeros
+Variable types: 126 continuous, 77 integer (77 binary)
+Found heuristic solution: objective 27.0000000
+Found heuristic solution: objective 25.0000000
+Found heuristic solution: objective 24.0000000
+Found heuristic solution: objective 23.0000000
+
+Root relaxation: objective 0.000000e+00, 57 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0   14   23.00000    0.00000   100%     -    0s
+H    0     0                      22.0000000    0.00000   100%     -    0s
+H    0     0                      14.0000000    0.00000   100%     -    0s
+     0     0    0.23515    0   19   14.00000    0.23515  98.3%     -    0s
+H    0     0                       4.0000000    1.29873  67.5%     -    0s
+     0     0    1.29873    0   17    4.00000    1.29873  67.5%     -    0s
+     0     0    2.13363    0   13    4.00000    2.13363  46.7%     -    0s
+     0     0    2.27278    0   13    4.00000    2.27278  43.2%     -    0s
+
+Cutting planes:
+  Gomory: 7
+  MIR: 34
+  StrongCG: 1
+  Flow cover: 12
+  Inf proof: 2
+  Network: 7
+
+Explored 1 nodes (271 simplex iterations) in 0.07 seconds (0.01 work units)
+Thread count was 32 (of 256 available processors)
+
+Solution count 7: 4 14 22 ... 27
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 4.000000000000e+00, best bound 4.000000000000e+00, gap 0.0000%

@@ -1,0 +1,95 @@
+000 (6258966.014.000) 2026-04-29 13:34:55 Job submitted from host: <128.105.68.112:9618?addrs=128.105.68.112-9618+[2607-f388-2200-100-eaeb-d3ff-fea3-4202]-9618&alias=ap2001.chtc.wisc.edu&noUDP&sock=schedd_9001_840b>
+...
+040 (6258966.014.000) 2026-04-29 13:39:14 Started transferring input files
+	Transferring to host: <128.105.69.231:9618?addrs=128.105.69.231-9618+[2607-f388-2200-100-eaeb-d3ff-fe3f-fbfc]-9618&alias=e2614.chtc.wisc.edu&noUDP&sock=slot1_7_3536267_c1d2_5921>
+...
+040 (6258966.014.000) 2026-04-29 13:39:26 Finished transferring input files
+...
+001 (6258966.014.000) 2026-04-29 13:39:26 Job executing on host: <128.105.69.231:9618?addrs=128.105.69.231-9618+[2607-f388-2200-100-eaeb-d3ff-fe3f-fbfc]-9618&alias=e2614.chtc.wisc.edu&noUDP&sock=startd_14544_8d81>
+	SlotName: slot1_7@e2614.chtc.wisc.edu
+	CondorScratchDir = "/var/lib/condor/execute/slot1/dir_1216789/scratch"
+	Cpus = 4
+	Disk = 4194304
+	GPUs = 0
+	IoHeavy = 0
+	Memory = 8192
+...
+006 (6258966.014.000) 2026-04-29 13:39:34 Image size of job updated: 232904
+	228  -  MemoryUsage of job (MB)
+	232904  -  ResidentSetSize of job (KB)
+...
+006 (6258966.014.000) 2026-04-29 13:44:34 Image size of job updated: 1447680
+	1414  -  MemoryUsage of job (MB)
+	1447680  -  ResidentSetSize of job (KB)
+...
+006 (6258966.014.000) 2026-04-29 13:49:34 Image size of job updated: 2107880
+	2059  -  MemoryUsage of job (MB)
+	2107880  -  ResidentSetSize of job (KB)
+...
+006 (6258966.014.000) 2026-04-29 13:54:35 Image size of job updated: 2756568
+	2686  -  MemoryUsage of job (MB)
+	2749580  -  ResidentSetSize of job (KB)
+...
+006 (6258966.014.000) 2026-04-29 13:59:35 Image size of job updated: 3167364
+	3090  -  MemoryUsage of job (MB)
+	3163652  -  ResidentSetSize of job (KB)
+...
+006 (6258966.014.000) 2026-04-29 14:04:36 Image size of job updated: 3704452
+	3618  -  MemoryUsage of job (MB)
+	3704452  -  ResidentSetSize of job (KB)
+...
+006 (6258966.014.000) 2026-04-29 14:09:36 Image size of job updated: 4185540
+	4071  -  MemoryUsage of job (MB)
+	4168468  -  ResidentSetSize of job (KB)
+...
+006 (6258966.014.000) 2026-04-29 14:39:39 Image size of job updated: 4354192
+	4253  -  MemoryUsage of job (MB)
+	4354192  -  ResidentSetSize of job (KB)
+...
+006 (6258966.014.000) 2026-04-29 15:09:43 Image size of job updated: 4970652
+	4855  -  MemoryUsage of job (MB)
+	4970652  -  ResidentSetSize of job (KB)
+...
+006 (6258966.014.000) 2026-04-29 16:39:52 Image size of job updated: 5058552
+	4940  -  MemoryUsage of job (MB)
+	5058552  -  ResidentSetSize of job (KB)
+...
+006 (6258966.014.000) 2026-04-29 16:44:53 Image size of job updated: 5059532
+	4940  -  MemoryUsage of job (MB)
+	5058552  -  ResidentSetSize of job (KB)
+...
+006 (6258966.014.000) 2026-04-29 16:59:54 Image size of job updated: 5803532
+	5668  -  MemoryUsage of job (MB)
+	5803532  -  ResidentSetSize of job (KB)
+...
+006 (6258966.014.000) 2026-04-29 17:04:55 Image size of job updated: 6616788
+	6462  -  MemoryUsage of job (MB)
+	6616788  -  ResidentSetSize of job (KB)
+...
+006 (6258966.014.000) 2026-04-29 17:09:40 Image size of job updated: 8346380
+	8151  -  MemoryUsage of job (MB)
+	8346380  -  ResidentSetSize of job (KB)
+...
+021 (6258966.014.000) 2026-04-29 17:09:40 Error from starter on slot1_7@e2614.chtc.wisc.edu:
+	Job has gone over cgroup memory limit of 8192 megabytes. Last measured usage: 8192 megabytes.  Consider resubmitting with a higher request_memory.
+	Code 34 Subcode 102
+...
+004 (6258966.014.000) 2026-04-29 17:09:41 Job was evicted. Code 34 Subcode 102
+	(0) CPU times
+		Usr 4 03:28:21, Sys 0 02:42:11  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+	0  -  Run Bytes Sent By Job
+	663621746  -  Run Bytes Received By Job
+	Reason: Error from slot1_7@e2614.chtc.wisc.edu: Job has gone over cgroup memory limit of 8192 megabytes. Last measured usage: 8192 megabytes.  Consider resubmitting with a higher request_memory.
+	Partitionable Resources :     Usage  Request Allocated 
+	   Cpus                 :     31.62        4         4 
+	   Disk (KB)            : 649399     4194304   4194304 
+	   GPUs                 :                            0 
+	   IoHeavy              :                            0 
+	   Memory (MB)          :   8151        8192      8192 
+	   TimeSlotBusy (s)     :  12626                       
+...
+012 (6258966.014.000) 2026-04-29 17:09:41 Job was held.
+	Error from slot1_7@e2614.chtc.wisc.edu: Job has gone over cgroup memory limit of 8192 megabytes. Last measured usage: 8192 megabytes.  Consider resubmitting with a higher request_memory.
+	Code 34 Subcode 102
+...

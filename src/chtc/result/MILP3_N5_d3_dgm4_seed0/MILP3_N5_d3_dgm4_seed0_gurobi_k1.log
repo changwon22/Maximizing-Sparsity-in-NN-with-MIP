@@ -1,0 +1,65 @@
+
+Gurobi 12.0.1 (mac64[arm]) logging started Mon May  4 21:55:11 2026
+
+Set parameter LogFile to value "result/MILP3_N5_d3_dgm4_seed0/MILP3_N5_d3_dgm4_seed0_gurobi_k1.log"
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (mac64[arm] - Darwin 25.2.0 25C56)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 10 threads
+
+Non-default parameters:
+Cutoff  4
+TimeLimit  3600
+
+Optimize a model with 128 rows, 120 columns and 376 nonzeros
+Model fingerprint: 0x8abbb704
+Variable types: 75 continuous, 45 integer (45 binary)
+Coefficient statistics:
+  Matrix range     [6e-01, 2e+01]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [6e-01, 7e+00]
+  RHS range        [4e-01, 2e+01]
+Presolve removed 21 rows and 20 columns
+Presolve time: 0.00s
+Presolved: 107 rows, 100 columns, 327 nonzeros
+Variable types: 61 continuous, 39 integer (39 binary)
+
+Root relaxation: objective 1.000000e+00, 29 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    1.00000    0    3          -    1.00000      -     -    0s
+     0     0    1.00000    0    4          -    1.00000      -     -    0s
+     0     0    1.00000    0    3          -    1.00000      -     -    0s
+     0     0    1.00000    0    3          -    1.00000      -     -    0s
+     0     0    1.00000    0    3          -    1.00000      -     -    0s
+     0     0    1.00000    0    3          -    1.00000      -     -    0s
+     0     0    1.52673    0    6          -    1.52673      -     -    0s
+     0     0    1.69916    0    7          -    1.69916      -     -    0s
+     0     0    1.70048    0   16          -    1.70048      -     -    0s
+     0     0    1.70907    0   16          -    1.70907      -     -    0s
+     0     0    1.70907    0   17          -    1.70907      -     -    0s
+     0     0    1.71602    0   16          -    1.71602      -     -    0s
+     0     0    1.71602    0   17          -    1.71602      -     -    0s
+     0     0    1.72299    0   18          -    1.72299      -     -    0s
+     0     0    1.73152    0   18          -    1.73152      -     -    0s
+     0     0    1.73152    0   19          -    1.73152      -     -    0s
+     0     0    1.73152    0   20          -    1.73152      -     -    0s
+     0     0    1.73152    0   17          -    1.73152      -     -    0s
+     0     0    1.73723    0   17          -    1.73723      -     -    0s
+     0     0    1.73734    0   17          -    1.73734      -     -    0s
+
+Cutting planes:
+  Cover: 2
+  MIR: 13
+  Flow cover: 19
+  Inf proof: 1
+
+Explored 1 nodes (212 simplex iterations) in 0.02 seconds (0.02 work units)
+Thread count was 10 (of 10 available processors)
+
+Solution count 0
+
+Model objective exceeds cutoff
+Best objective -, best bound 4.000000000500e+00, gap -
