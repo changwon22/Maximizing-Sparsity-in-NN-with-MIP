@@ -1,0 +1,432 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\DeclareMathOperator{\ReLU}{ReLU}
+\DeclareMathOperator{\Stab}{Stab}
+\newcommand{\lexle}{\mathrel{\le_{\mathrm{lex}}}}
+\newcommand{\lexlt}{\mathrel{<_{\mathrm{lex}}}}
+
+\title{Symmetry and Symmetry Breaking in Sparse ReLU Networks}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+Consider a network with $d$ inputs, $K$ hidden neurons, and one output,
+\begin{equation}
+  f_\theta(x)=\sum_{k=1}^K v_k\ReLU(w_k^\top x+b_k),
+  \qquad \ReLU(a)=\max\{0,a\}.
+  \label{eq:network}
+\end{equation}
+The training data $(x^n,y^n)$, $n=1,\ldots,N$, are fixed, and we require
+$f_\theta(x^n)=y^n$. Hidden-neuron labels have no intrinsic meaning:
+relabeling the neurons preserves both the represented function and the
+number of nonzero weight paths. Our formulation uses this symmetry at two
+levels, by enumerating canonical output-sign patterns and then ordering
+input-weight indicator patterns within each sign group. Together these
+restrictions preserve at least one solution from every permutation orbit,
+but they need not preserve only one. This note makes that distinction
+precise and describes what a complete lex-leader selection would require.
+
+Write $\widehat x=(x,1)$ and $\widehat w_k=(w_k,b_k)\in\mathbb R^{d+1}$,
+so the bias is an additional incoming weight. We work with the normalized
+formulation, in which $v_k\in\{-1,+1\}$. Its neuron-specific variables
+include incoming-weight indicators $t_k\in\{0,1\}^{d+1}$, positive and
+negative preactivation parts $p_k,q_k\in\mathbb R_+^N$, and activation
+indicators $z_k\in\{0,1\}^N$. The relevant constraints and objective are
+\begin{subequations}\label{eq:model}
+\begin{align}
+  \widehat w_k^\top\widehat x^n&=p_k^n-q_k^n,
+      &0\le p_k^n&\le M_nz_k^n,
+      &0\le q_k^n&\le M_n(1-z_k^n), \label{eq:relu}\\
+  \sum_{k=1}^K v_kp_k^n&=y^n,
+      &&&& \label{eq:fit}\\
+  -\overline W_i t_{ik}&\le \widehat w_{ik}\le\overline W_i t_{ik},
+      &&&& \label{eq:indicator}\\
+  \min\quad J(t)&=\sum_{k=1}^K\sum_{i=1}^{d+1}t_{ik}.
+      &&&& \label{eq:objective}
+\end{align}
+\end{subequations}
+Indices range over all applicable samples, neurons, and incoming
+coordinates. The bounds $\overline W_i$ and $M_n$ do not depend on the
+neuron index $k$. More generally, the symmetry arguments require every
+neuron to have the same domains and constraints before symmetry breaking.
+The linking constraints imply $\widehat w_{ik}\ne0\Rightarrow t_{ik}=1$;
+they do not impose the converse at every feasible point. Thus we refer
+precisely to \emph{indicator patterns} when discussing arbitrary feasible
+solutions.
+
+Output-weight normalization uses a different invariance. Before imposing
+weight bounds, positive homogeneity gives
+\begin{equation}
+  (\widehat w_k,v_k)\longmapsto
+  (c_k\widehat w_k,v_k/c_k),\qquad c_k>0.
+  \label{eq:scaling}
+\end{equation}
+This preserves the neuron's contribution for every input and preserves
+each product $v_k\widehat w_{ik}$. For $v_k\ne0$, choosing $c_k=|v_k|$
+gives output weight $\operatorname{sign}(v_k)$; for $v_k=0$, replacing the
+neuron by $(\widehat w_k,v_k)=(0,+1)$ preserves the function and all path
+products. Fixed weight bounds need not be preserved by this scaling.
+For example, original bounds $|v_k|\le\overline v$ and
+$|\widehat w_{ik}|\le\overline W_i$ imply normalized incoming-weight
+bounds $|\widehat w_{ik}|\le\overline v\,\overline W_i$. The permutation
+arguments below apply to the normalized bounded model itself; they do
+not justify retaining arbitrary unscaled bounds during normalization.
+
+Let $\mathcal F$ be the feasible set of this normalized model before
+symmetry breaking. Package all variables belonging to neuron $k$ into
+the \emph{complete neuron block}
+\[
+  C_k=(v_k,\widehat w_k,t_k,p_k,q_k,z_k),
+  \qquad S=(C_1,\ldots,C_K)\in\mathcal F.
+\]
+Any additional neuron-specific variables must also be included, unless
+they are uniquely determined by the displayed variables. The symmetric
+group $\mathfrak S_K$ acts on solutions by
+\begin{equation}
+  (\pi\cdot S)_k=C_{\pi^{-1}(k)},\qquad \pi\in\mathfrak S_K.
+  \label{eq:action}
+\end{equation}
+Thus a permutation moves a neuron's output weight, incoming weights,
+bias, and auxiliary variables together. It does not permute the input
+features or the samples. The \emph{orbit} of $S$ is
+\[
+  \mathcal O(S)=\{\pi\cdot S:\pi\in\mathfrak S_K\}.
+\]
+
+\begin{proposition}[Hidden-neuron permutation symmetry]
+\label{prop:symmetry}
+For every $S\in\mathcal F$ and $\pi\in\mathfrak S_K$, the solution
+$\pi\cdot S$ is feasible, represents the same function for every input,
+and has the same objective value.
+\end{proposition}
+\begin{proof}
+Each neuron-specific constraint is copied identically for all $k$, so
+permuting complete blocks preserves it. The fitting constraints and the
+objective are sums over $k$ and are unchanged by reindexing. Similarly,
+\[
+  f_{\pi\cdot\theta}(x)
+   =\sum_{k=1}^K v_{\pi^{-1}(k)}
+       \ReLU\bigl(w_{\pi^{-1}(k)}^\top x+b_{\pi^{-1}(k)}\bigr)
+   =f_\theta(x).
+\]
+\end{proof}
+
+There are $K!$ permutations, but not necessarily $K!$ distinct solutions
+in an orbit. The stabilizer
+$\Stab(S)=\{\pi\in\mathfrak S_K:\pi\cdot S=S\}$ consists of permutations
+among identical complete blocks. If $\mathcal B(S)$ is the set of
+distinct complete blocks appearing in $S$ and $q_B$ is the multiplicity
+of block $B$, then
+\begin{equation}
+  |\mathcal O(S)|=\frac{K!}{|\Stab(S)|}
+               =\frac{K!}{\prod_{B\in\mathcal B(S)}q_B!}.
+  \label{eq:orbit-size}
+\end{equation}
+
+Equality of represented functions is broader than membership in the
+same permutation orbit. For example, changing the sign of a neuron
+with $\widehat w_k=0$ leaves the function unchanged but changes the
+number of negative output weights, which a permutation cannot change.
+Likewise, at zero preactivation, either value of $z_k^n$ can satisfy
+\eqref{eq:relu}. Such auxiliary choices may yield different orbits of
+full model solutions even when the network parameters agree. Our claim
+of symmetry breaking concerns the action~\eqref{eq:action}, not all
+possible representations of a function. Special datasets or additional
+structure can create further symmetries; an arbitrary permutation of
+input features or a sign change of a nonzero neuron is not a symmetry
+of the general problem.
+
+The first level of symmetry breaking fixes the order of the output
+signs. Define
+\[
+  r(S)=|\{k:v_k=-1\}|.
+\]
+This number is invariant on each orbit. Every sign vector with $r$
+negative entries can be permuted into the canonical pattern
+\begin{equation}
+  v^{(r)}=(\underbrace{-1,\ldots,-1}_{r},
+           \underbrace{+1,\ldots,+1}_{K-r}),
+  \qquad r=0,\ldots,K.
+  \label{eq:sign-pattern}
+\end{equation}
+Consequently, instead of considering all $2^K$ sign vectors, we solve
+one subproblem for each applicable value of $r$, with $v=v^{(r)}$.
+If the data contain both a strictly positive and a strictly negative
+label, the cases $r=0$ and $r=K$ are infeasible: a sum of nonnegative
+ReLU outputs with only positive, respectively negative, coefficients
+cannot fit both signs. In this case there are $K-1$ subproblems. Without
+this assumption the boundary patterns cannot both be discarded in
+general. Fixing $v$ also makes~\eqref{eq:fit} linear.
+
+Each permutation orbit intersects exactly one of these sign-pattern
+subproblems. However, the subgroup preserving $v^{(r)}$ is
+\begin{equation}
+  H_r=\mathfrak S_r\times\mathfrak S_{K-r},
+  \label{eq:residual-group}
+\end{equation}
+which permutes neurons independently within the negative and positive
+groups. Here $\mathfrak S_0$ denotes the trivial group. There are
+$r!(K-r)!$ such permutations; the number of distinct remaining
+assignments in the orbit is
+$r!(K-r)!/\prod_Bq_B!$. Thus sign-pattern enumeration is complete on
+the projection onto output signs, but incomplete on full solutions.
+
+The second level orders the incoming-weight indicator patterns within
+each sign group. As in the paper, define
+\begin{equation}
+  L_k=\sum_{i=1}^{d}2^{i-1}t_{ik},\qquad
+  L_k\in\{0,\ldots,2^d-1\},
+  \label{eq:code}
+\end{equation}
+and impose
+\begin{equation}
+  L_k\le L_{k+1},\qquad
+  k\in\{1,\ldots,K-1\}\setminus\{r\}.
+  \label{eq:partial-order}
+\end{equation}
+No comparison is imposed across the sign-group boundary. The integer
+code in~\eqref{eq:code} is equivalent to lexicographically ordering
+the binary vector $(t_{dk},t_{d-1,k},\ldots,t_{1k})$, with $0<1$.
+Indeed, if two patterns differ and $h$ is their largest differing
+index, the contribution $2^{h-1}(t_{hm}-t_{hn})$ dominates all
+lower-index differences, whose total absolute value is at most
+$2^{h-1}-1$. Hence
+\[
+  L_m<L_n\quad\Longleftrightarrow\quad t_{hm}=0,\ t_{hn}=1.
+\]
+The bias indicator $t_{d+1,k}$ is omitted from this particular code.
+This is a choice of ordering key: the bias itself is still permuted
+with its neuron. Because the $t_{ik}$ are binary, the defining equality
+already makes $L_k$ integer, even if it is declared continuous.
+
+These two restrictions sort the key $(v_k,L_k)$, with $-1<+1$ and
+lexicographic priority given to $v_k$. They do not sort all variables
+in a neuron block. Their exact effect can be stated as follows.
+
+\begin{proposition}[Validity and remaining multiplicity]
+\label{prop:partial}
+Let $\mathcal F_{\rm ord}$ be the union of the sign-pattern subproblems
+with~\eqref{eq:partial-order}. For $S\in\mathcal F$, set
+\[
+  m_{s,\ell}=|\{k:v_k=s,\ L_k=\ell\}|,
+  \qquad s\in\{-1,+1\},\quad \ell\in\{0,\ldots,2^d-1\}.
+\]
+Then
+\begin{equation}
+  |\mathcal O(S)\cap\mathcal F_{\rm ord}|
+    =\frac{\displaystyle\prod_{s,\ell}m_{s,\ell}!}
+           {\displaystyle\prod_{B\in\mathcal B(S)}q_B!}
+    \ge1.
+  \label{eq:remaining}
+\end{equation}
+In particular, the restrictions preserve feasibility and the optimal
+objective value. They retain exactly one representative of a given
+orbit if and only if all complete blocks sharing a key $(s,\ell)$
+are identical.
+\end{proposition}
+\begin{proof}
+Sort the complete blocks first by output sign and then, within each
+sign group, by $L_k$. Proposition~\ref{prop:symmetry} shows that the
+result is feasible with the same objective, and it satisfies both
+restrictions. In any such sorted solution, the positions occupied by
+each key $(s,\ell)$ are fixed. Its $m_{s,\ell}$ blocks can be arranged
+in $m_{s,\ell}!$ ways, with arrangements of identical complete blocks
+counted repeatedly. Dividing by their multiplicity factorials and
+multiplying over the keys gives~\eqref{eq:remaining}. This number is
+one precisely when each key class contains only one distinct complete
+block.
+\end{proof}
+
+Thus the second level completely orders the chosen indicator patterns,
+while leaving ties among different neurons unresolved. Such neurons
+can have different weights, biases, or activation patterns. Replacing
+$\le$ by $<$ in~\eqref{eq:partial-order} is not a valid general remedy:
+it would discard every orbit containing two same-sign neurons with
+the same input indicator pattern.
+
+\begin{example}[Two distinct representatives survive]
+\label{ex:residual}
+Take $d=1$ and $K=3$, with the following neuron blocks specified by
+their network parameters and weight indicators:
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$k$ & $v_k$ & $w_k$ & $b_k$ & $t_{1k}$ & $t_{2k}$ & $L_k$\\
+\midrule
+1 & $-1$ & $-1$ & $0$  & $1$ & $0$ & $1$\\
+2 & $+1$ & $1$  & $-1$ & $1$ & $1$ & $1$\\
+3 & $+1$ & $2$  & $-3$ & $1$ & $1$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The resulting function is
+\[
+  f(x)=-\ReLU(-x)+\ReLU(x-1)+\ReLU(2x-3).
+\]
+It exactly fits the three samples
+\[
+  (x^1,y^1)=(-1,-1),\qquad
+  (x^2,y^2)=(5/4,1/4),\qquad
+  (x^3,y^3)=(2,2).
+\]
+For example, choose bounds $\overline W_1=2$, $\overline W_2=3$ and
+$M_n=2|x^n|+3$; set $p_k^n$ and $q_k^n$ to the positive and negative
+parts of $w_kx^n+b_k$, and set $z_k^n$ to its positive-sign indicator.
+All preactivations at these samples are nonzero, so these auxiliary
+values are unambiguous. The objective value is $J=5$.
+
+All three complete blocks are distinct, so the orbit contains $3!=6$
+assignments. Sign-pattern enumeration retains the pattern $(-1,+1,+1)$,
+leaving two assignments: the displayed ordering and the ordering with
+neurons 2 and 3 exchanged. Both satisfy $L_2\le L_3$, because
+$L_2=L_3=1$. Formula~\eqref{eq:remaining} gives $1!\,2!=2$, as expected.
+Even adding the bias indicator to the ordering key would not distinguish
+these two positive neurons. This example concerns feasible solutions;
+it makes no claim that the displayed interpolant is sparsest.
+\end{example}
+
+A complete symmetry-breaking restriction for this group would retain
+\emph{exactly one} point of every orbit. A standard mathematical choice
+is its \emph{lex-leader}: the lexicographically least full solution in
+the orbit, under a specified ordering of its coordinates. To refine
+our existing order, use the complete key
+\begin{equation}
+  D_k=(v_k,L_k,t_{d+1,k},\widehat w_k,z_k,p_k,q_k),
+  \label{eq:complete-key}
+\end{equation}
+where all vectors are expanded in fixed coordinate or sample order.
+Since $L_k$ uniquely encodes $(t_{1k},\ldots,t_{dk})$, this key determines
+$C_k$ uniquely. Let $D(S)=(D_1,\ldots,D_K)$ denote the concatenation
+of these keys. The full lex-leader condition is
+\begin{equation}
+  D(S)\lexle D(\pi\cdot S)
+  \qquad\text{for every }\pi\in\mathfrak S_K.
+  \label{eq:lex-leader}
+\end{equation}
+The orbit is finite, even though some coordinates are continuous, so
+it has a unique least point under this total order.
+
+\begin{proposition}[Complete block sorting]
+\label{prop:complete}
+For the action of $\mathfrak S_K$ on complete neuron blocks,
+\eqref{eq:lex-leader} is equivalent to
+\begin{equation}
+  D_1\lexle D_2\lexle\cdots\lexle D_K.
+  \label{eq:block-order}
+\end{equation}
+Consequently, complete block sorting retains exactly one solution per
+permutation orbit. After fixing $v=v^{(r)}$, it suffices to impose the
+adjacent comparisons within each sign group.
+\end{proposition}
+\begin{proof}
+If an adjacent pair is out of order, swapping it makes the concatenated
+vector lexicographically smaller, contradicting~\eqref{eq:lex-leader}.
+Conversely, sorting a finite multiset of keys gives its least possible
+concatenation: at each position it uses a least remaining key. This
+sorted sequence is unique, and equal complete keys represent identical
+blocks. The leading sign coordinate already orders every negative
+block before every positive block, so no further comparison is needed
+across the fixed sign boundary.
+\end{proof}
+
+For this particular permutation group, therefore, a factorial list of
+lex-leader comparisons is unnecessary: adjacent \emph{complete-block}
+comparisons suffice. This conclusion uses the special structure of
+arbitrary permutations of interchangeable blocks; it is not a general
+claim about arbitrary symmetry groups. In Example~\ref{ex:residual},
+the two positive blocks agree on $(v,L,t_2)$, and their first incoming
+weights are $1$ and $2$. Thus~\eqref{eq:complete-key} places neuron 2
+before neuron 3 and retains just the displayed assignment.
+
+The meaning of ``complete'' depends on which solution coordinates are
+included. Sorting $(v_k,\widehat w_k)$ gives a canonical representative
+of the network-parameter permutation orbit. To obtain a unique
+representative of a full model-solution orbit, the key must additionally
+distinguish auxiliary assignments that are not determined by those
+parameters, such as $t$ at zero weights and $z$ at zero preactivations.
+The key~\eqref{eq:complete-key} does so. Even this stronger selection
+does not give a unique network representation for each function.
+
+There is an important distinction between this mathematical selection
+and its exact implementation as an MILP. For real vectors $a,b$ of
+length $m$,
+\begin{equation}
+ a\lexle b\quad\Longleftrightarrow\quad
+ a=b\quad\text{or}\quad
+ \bigvee_{j=1}^{m}
+ \left[(a_i=b_i\text{ for all }i<j)\ \text{and}\ a_j<b_j\right].
+ \label{eq:lex-disjunction}
+\end{equation}
+For binary or bounded integer coordinates, the strict comparison can
+be replaced by a known positive gap (for integers, $a_j+1\le b_j$).
+Prefix-equality indicators and the first differing coordinate then
+give an exact discrete formulation. This also permits binary-pattern
+ordering without the large powers of two in~\eqref{eq:code}.
+For arbitrary continuous weights, no positive lower bound on the
+first nonzero difference is available.
+
+In fact, real lexicographic order in dimension at least two is not a
+closed relation. For every positive integer $n$,
+\[
+  (0,1)\lexlt(1/n,0),
+  \qquad\text{but}\qquad
+  (0,1)\not\lexle(0,0)
+\]
+at the limit. A formulation with finitely many binary auxiliaries and
+ordinary non-strict linear constraints projects to a finite union of
+polyhedra, which is closed. It therefore cannot represent this general
+continuous lexicographic relation exactly. This observation does not
+rule out exact formulations under additional restrictions that remove
+the obstruction, or other methods of handling the symmetry.
+
+Replacing $a_j<b_j$ by $a_j+\varepsilon\le b_j$ with a fixed
+$\varepsilon>0$ is not an exact substitute. For example, the two keys
+$(0,1)$ and $(\varepsilon/2,0)$ have a well-defined lexicographic order,
+but the increasing order fails the proposed gap, while the reverse
+order fails lexicographic comparison. Such a restriction can remove
+both orderings, and hence an entire orbit. A numerical solver tolerance
+is likewise not a mathematical separation assumption.
+
+There are several ways to extend the chosen restrictions, depending on
+the desired guarantee. Adding the bias indicator and then the activation
+vector to a binary ordering key breaks more ties using discrete
+comparisons, but remains incomplete when different continuous neuron
+parameters share that key. If the weights are known to belong to a
+bounded finite grid, their grid indices can instead be included in an
+exact discrete lexicographic ordering. Together with the undetermined
+binary auxiliaries, these indices determine complete blocks, since
+$p$ and $q$ are determined by the weights and the data. Imposing such a
+grid without a separate justification changes the original problem.
+Alternatively, a solver-level symmetry procedure could handle block
+permutations during search; a claim of completeness would require a
+proof for that particular procedure. Sorting complete blocks after
+solving also produces canonical output for comparison and reporting,
+but does not reduce the solver's search.
+
+Our two-level choice therefore makes a deliberate tradeoff. Enumerating
+output-sign counts removes the interchangeable placement of signs and
+linearizes the output equations. Ordering input indicator patterns
+then removes permutations with different keys using $K$ code
+equalities and, for $0<r<K$, $K-2$ adjacent inequalities, without
+comparisons of continuous weights. Ties remain, so we describe the
+combined method as \emph{incomplete symmetry breaking}. Nevertheless,
+Proposition~\ref{prop:partial} guarantees that every feasible
+permutation orbit is represented and that minimizing over the
+applicable subproblems gives the same optimum as the normalized
+bounded model before these restrictions. The additional inequalities
+$z_k^n\le\sum_{i=1}^{d+1}t_{ik}$ used in the paper are invariant under
+all neuron permutations; they do not themselves distinguish neuron
+labels or make the symmetry breaking complete.
+
+\end{document}

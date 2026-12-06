@@ -1,0 +1,347 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\ReLU}{ReLU}
+
+\title{Strengthening the LP Relaxation of Sparse ReLU Network Models}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+The constraint called ``Thiago's Trick'' in the manuscript is a logical
+implication expressed as a linear inequality. It links activation
+indicators to incoming-weight indicators and can strictly improve the
+LP bound on the sparsity objective. There is a small qualification:
+at zero preactivation, it removes some otherwise feasible assignments
+of the activation indicator, while preserving every represented network
+and its objective value. This note explains that qualification, derives
+three extensions, and gives an example with strict improvements in the
+LP bound.
+
+\section{Setting and notation}
+
+Consider the normalized, single-hidden-layer network
+\[
+  f(x)=\sum_{k=1}^K v_k\ReLU\!\left(
+    \sum_{i=1}^{d+1}w_{ik}\tilde x_i\right),
+  \qquad \tilde x=(x,1),\qquad \ReLU(a)=\max\{0,a\}.
+\]
+The bias is included as $w_{d+1,k}$. We work with one enumerated
+output-sign pattern, so $v_k\in\{-1,+1\}$ is fixed data. The incoming
+weights satisfy symmetric bounds $|w_{ik}|\le\bar W_i$, where
+$\bar W_i\ge0$. For sample $n$, define
+\begin{equation}
+  c_i^n=\bar W_i|\tilde x_i^n|,
+  \qquad M_n=\sum_{i=1}^{d+1}c_i^n.
+  \label{eq:bounds}
+\end{equation}
+The relevant formulation is
+\begin{subequations}\label{eq:base}
+\begin{align}
+  \min\quad &J(t)=\sum_{k=1}^K\sum_{i=1}^{d+1}t_{ik},
+      \label{eq:objective}\\
+  \text{s.t.}\quad
+  &\sum_{i=1}^{d+1}w_{ik}\tilde x_i^n=p_k^n-q_k^n
+      &&\forall n,k, \label{eq:split}\\
+  &0\le p_k^n\le M_nz_k^n,\qquad
+    0\le q_k^n\le M_n(1-z_k^n)
+      &&\forall n,k, \label{eq:relu}\\
+  &\sum_{k=1}^K v_kp_k^n=y^n
+      &&\forall n, \label{eq:fit}\\
+  &-\bar W_i t_{ik}\le w_{ik}\le\bar W_i t_{ik}
+      &&\forall i,k, \label{eq:weight}\\
+  &z_k^n\in\{0,1\},\qquad t_{ik}\in\{0,1\}.
+      \label{eq:binary}
+\end{align}
+\end{subequations}
+The indicator bounds imply $w_{ik}\ne0\Rightarrow t_{ik}=1$, but
+$t_{ik}=1$ permits $w_{ik}=0$. Thus, at an arbitrary feasible point,
+$t_{ik}$ records whether a coefficient is selected, not necessarily
+whether it is nonzero.
+
+All statements concern this bounded, normalized model. Any justification
+for normalization and the choice of weight bounds is separate. The LP
+relaxation replaces every integrality restriction by its continuous
+bounds, including those on any lexicographic encoding variables.
+
+\section{The activation linking constraint}
+
+The proposed inequality is
+\begin{equation}
+  \boxed{\quad z_k^n\le\sum_{i=1}^{d+1}t_{ik}\quad}
+  \qquad\forall n,k.
+  \label{eq:trick}
+\end{equation}
+For binary variables, this is precisely the implication
+\[
+  z_k^n=1\quad\Longrightarrow\quad
+  \bigvee_{i=1}^{d+1}(t_{ik}=1).
+\]
+Equivalently, if no incoming coefficient is selected, the activation
+indicator must be zero. The name \emph{activation linking constraint}
+describes its role.
+
+\begin{proposition}[Preservation of networks and objective values]
+Adding~\eqref{eq:trick} to~\eqref{eq:base} preserves its projection onto
+$(W,p,q,t)$. In particular, it preserves every represented network and
+every attainable objective value. The same conclusion holds when the
+manuscript's ordering constraints on $t$ are present.
+\end{proposition}
+\begin{proof}
+Take any integer-feasible solution. If $\sum_i t_{ik}\ge1$, then
+\eqref{eq:trick} already holds for every sample, since $z_k^n\le1$.
+Otherwise, all $t_{ik}=0$, so~\eqref{eq:weight} forces all $w_{ik}=0$.
+Equations~\eqref{eq:split}--\eqref{eq:relu}, with $z_k^n$ binary,
+then force $p_k^n=q_k^n=0$. Set $z_k^n=0$ for every sample at this
+neuron. This preserves all other variables and constraints, including
+the objective and any ordering constraints on $t$, and satisfies
+\eqref{eq:trick}. Conversely, every solution of the augmented model
+is a solution of the original model.
+\end{proof}
+
+There is a distinction between preservation of this projection and
+validity in the original extended variable space. The original model
+allows
+\[
+  w_{\cdot k}=0,\quad t_{\cdot k}=0,\quad
+  p_k^n=q_k^n=0,\quad z_k^n=1.
+\]
+This integer assignment violates~\eqref{eq:trick}. Thus the inequality
+is not valid for every original integer-feasible representation; it
+also selects a harmless convention for the activation indicator at
+zero preactivation. The mathematical implication
+``positive ReLU output requires a nonzero incoming coefficient'' is
+unconditional, whereas the corresponding statement about $z$ requires
+attention to this zero-preactivation ambiguity.
+
+\section{Why the LP relaxation becomes stronger}
+
+For any sample with $M_n>0$, the original local LP constraints admit
+\begin{equation}
+  w_{\cdot k}=0,\qquad t_{\cdot k}=0,\qquad
+  z_k^n=\tfrac12,\qquad p_k^n=q_k^n=\tfrac{M_n}{2}.
+  \label{eq:spurious}
+\end{equation}
+The split equation holds because $p_k^n-q_k^n=0$, and both big-$M$
+inequalities hold at equality. Nevertheless, the fitting equation uses
+$p_k^n$ as the neuron's output. The relaxation can therefore assign
+positive output to zero weights at zero sparsity cost. Whether such
+local assignments satisfy all fitting equations depends on the data;
+Section~\ref{sec:example} gives a complete instance where they do.
+
+Constraint~\eqref{eq:trick} excludes~\eqref{eq:spurious}. Together with
+the positive-part bound, it implies
+\begin{equation}
+  p_k^n\le M_n z_k^n\le M_n\sum_{i=1}^{d+1}t_{ik}.
+  \label{eq:induced}
+\end{equation}
+Positive output therefore requires positive sparsity cost even in the
+LP relaxation. Adding the constraint cannot decrease the minimization
+LP bound and can increase it strictly. It also propagates $z_k^n=0$
+when all incoming indicators are fixed to zero. Neither observation
+guarantees a strictly improved bound on every instance or a reduction
+in solution time.
+
+\section{Extensions}
+
+\subsection{Restrict the linking constraint to contributing inputs}
+
+Let $S_n=\{i:\tilde x_i^n\ne0\}$. Since a weight attached to a zero
+input cannot affect preactivation on that sample, replace
+\eqref{eq:trick} by
+\begin{equation}
+  z_k^n\le\sum_{i\in S_n}t_{ik}
+  \qquad\forall n,k.
+  \label{eq:support}
+\end{equation}
+The bias coordinate belongs to $S_n$, because $\tilde x_{d+1}^n=1$.
+The right-hand side is no larger than that of~\eqref{eq:trick}, so
+this is at least as strong in the relaxation.
+
+If its right-hand side is zero at an integer solution, every term in
+the preactivation is zero. Thus $p_k^n=q_k^n=0$, and setting $z_k^n=0$
+preserves feasibility. The same projection-preservation argument
+therefore applies, separately for each sample and neuron. Coordinates
+with $\bar W_i=0$ can also be omitted, by using
+$S_n=\{i:c_i^n>0\}$ instead. Only exact zeros justify these omissions.
+
+\subsection{Use the selected coefficients to bound activation magnitude}
+
+A complementary strengthening is
+\begin{equation}
+  \boxed{\quad
+    p_k^n+q_k^n\le\sum_{i=1}^{d+1}c_i^n t_{ik}
+    =\sum_{i=1}^{d+1}\bar W_i|\tilde x_i^n|t_{ik}.
+  \quad}
+  \label{eq:magnitude}
+\end{equation}
+
+\begin{proposition}[Validity of the magnitude inequality]
+Inequality~\eqref{eq:magnitude} is valid for every integer-feasible
+solution of~\eqref{eq:base}, including either choice of $z_k^n$ at zero
+preactivation.
+\end{proposition}
+\begin{proof}
+For binary $z_k^n$, at least one of $p_k^n$ and $q_k^n$ is zero.
+Consequently,
+\[
+  p_k^n+q_k^n
+  =|p_k^n-q_k^n|
+  =\left|\sum_i w_{ik}\tilde x_i^n\right|
+  \le\sum_i|\tilde x_i^n|\,|w_{ik}|
+  \le\sum_i\bar W_i|\tilde x_i^n|t_{ik}.
+\]
+\end{proof}
+
+Unlike~\eqref{eq:trick}, this is a valid inequality in the original
+extended integer space. It measures how much the selected coefficients
+can contribute, rather than only whether some coefficient is selected.
+Because $c_i^n\le M_n$, it implies the bound on $p_k^n$
+in~\eqref{eq:induced}, while also controlling $q_k^n$. It does not
+imply~\eqref{eq:trick} as an inequality on $z$: for example,
+$W=t=p=q=0$ and $z_k^n=1$ still satisfy~\eqref{eq:magnitude}.
+The two constraints can therefore be retained together.
+
+\subsection{Require activation from the appropriate output-sign group}
+
+For a sample with $y^n>0$, exact fitting implies
+\[
+  \sum_{k:v_k=+1}p_k^n
+  =y^n+\sum_{k:v_k=-1}p_k^n>0.
+\]
+At least one neuron with positive output weight must have positive
+activation. The analogous statement holds for a negative label.
+Hence the following inequalities are valid:
+\begin{align}
+  \sum_{k:v_k=+1}z_k^n&\ge1 &&\text{if }y^n>0,
+      \label{eq:positive-cover}\\
+  \sum_{k:v_k=-1}z_k^n&\ge1 &&\text{if }y^n<0.
+      \label{eq:negative-cover}
+\end{align}
+No such requirement follows from a zero label. These inequalities
+hold for the original integer formulation without a convention at
+zero preactivation.
+
+More generally, let $G_n=\{k:v_k=\operatorname{sign}(y^n)\}$ for
+$y^n\ne0$. If $M_n>0$, exact fitting and the activation bounds imply
+\[
+  |y^n|\le\sum_{k\in G_n}p_k^n
+  \le M_n\sum_{k\in G_n}z_k^n.
+\]
+Rounding the resulting bound on the integer sum yields
+\begin{equation}
+  \sum_{k\in G_n}z_k^n
+  \ge\left\lceil\frac{|y^n|}{M_n}\right\rceil.
+  \label{eq:rounded-cover}
+\end{equation}
+If $M_n=0$ and $y^n\ne0$, the bounded model is infeasible. The
+unrounded bound is already implied by the LP constraints; rounding is
+what can strengthen the relaxation.
+
+\section{Strict improvement: a two-sample example}
+\label{sec:example}
+
+Take $d=1$, $N=K=2$, and
+\[
+  (x^1,y^1)=(-1,-1),\qquad (x^2,y^2)=(1,1),\qquad
+  (v_1,v_2)=(-1,+1).
+\]
+Bound both the input weights and biases by $1$, so $M_1=M_2=2$.
+There is only one neuron in each output-sign group, making intra-group
+ordering constraints vacuous. The optimal objective values are
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Constraints & LP optimum & Integer optimum\\
+\midrule
+Base formulation~\eqref{eq:base} & $0$ & $2$\\
+Base plus~\eqref{eq:trick} & $1$ & $2$\\
+Base plus~\eqref{eq:trick} and~\eqref{eq:magnitude} & $2$ & $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The following constructions and bounds establish these values
+analytically; they were also checked with SciPy/HiGHS LP and MILP solves.
+The other extensions are not included in the rows of this comparison.
+
+For the base LP, set every weight and indicator $t$ to zero, and set
+\[
+  p_1^1=q_1^1=p_2^2=q_2^2=1,\qquad
+  z_1^1=z_2^2=\tfrac12.
+\]
+Set all remaining $p,q,z$ variables to zero. Both samples are fitted
+exactly, and the objective is zero, which is optimal by nonnegativity.
+
+With~\eqref{eq:trick}, retain those values and set the two bias
+indicators to $t_{2,1}=t_{2,2}=1/2$. All other $t$ variables remain
+zero, as do the weights themselves. This gives objective $1$.
+Conversely, fitting requires $p_1^1\ge1$ and $p_2^2\ge1$.
+Equation~\eqref{eq:induced}, with $M_n=2$, implies
+\[
+  \sum_i t_{i1}\ge\tfrac12,\qquad
+  \sum_i t_{i2}\ge\tfrac12.
+\]
+Thus the LP optimum with the trick is exactly $1$.
+
+Adding~\eqref{eq:magnitude} gives, since $c_i^n=1$ for both incoming
+coordinates and samples,
+\[
+  \sum_i t_{i1}\ge p_1^1+q_1^1\ge1,\qquad
+  \sum_i t_{i2}\ge p_2^2+q_2^2\ge1.
+\]
+The objective is therefore at least $2$. This is attained by the
+integer network
+\[
+  w_{1,1}=-1,\qquad w_{1,2}=1,\qquad
+  w_{2,1}=w_{2,2}=0,
+\]
+with the two input-weight indicators equal to $1$ and the bias
+indicators equal to $0$. Its output is
+$-\ReLU(-x)+\ReLU(x)=x$. Finally, every integer-feasible solution
+needs a nonzero coefficient in each output-sign group to fit labels
+of both signs, so the original integer optimum is also $2$.
+
+\section{Further strengthening and computational assessment}
+
+The activation linking constraint supplies a useful logical connection
+between two families of binary variables. The magnitude inequality
+adds quantitative information from the input data and weight bounds,
+and the sign-group inequalities use the fitting equations and
+integrality. Each can be imposed without introducing new variables.
+
+A more systematic direction is to use convex-hull formulations of
+individual ReLUs over bounded domains, such as those developed by
+Anderson et al.~\cite{anderson2020strong}. For a fixed training sample,
+the incoming weights are the variable inputs to the affine function,
+and the sample coordinates are its fixed coefficients. Such a
+formulation can strengthen the local ReLU model over the weight box.
+It does not automatically describe the convex hull after sparsity
+indicators, shared weights across samples, and fitting constraints
+are added, nor does local ideality imply an ideal formulation of the
+entire training problem.
+
+The example proves strict LP improvement, not a general computational
+speedup. An empirical comparison should distinguish the unprocessed
+LP bound, the solver's root bound after presolve and cutting planes,
+and total solution time. The latter depends on propagation, branching,
+and the cost of processing the additional inequalities as well as on
+the relaxation bound.
+
+\begin{thebibliography}{1}
+\bibitem{anderson2020strong}
+R.~Anderson, J.~Huchette, W.~Ma, C.~Tjandraatmadja, and J.~P.~Vielma.
+Strong mixed-integer programming formulations for trained neural networks.
+\emph{Mathematical Programming}, 183:3--39, 2020.
+\href{https://doi.org/10.1007/s10107-020-01474-5}
+     {doi:10.1007/s10107-020-01474-5}.
+\end{thebibliography}
+
+\end{document}

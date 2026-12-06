@@ -1,0 +1,598 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\DeclareMathOperator{\ReLU}{ReLU}
+\DeclareMathOperator{\Lip}{Lip}
+
+\title{Weight Bounds for Exact Interpolation by a ReLU Network}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+Consider the single-hidden-layer network
+\begin{equation}
+  f(x)=\sum_{k=1}^{K}v_k\ReLU(w_k^\top x+b_k),
+  \qquad \ReLU(t)=\max\{0,t\}.
+  \label{eq:network}
+\end{equation}
+We seek bounds containing at least one exact interpolant of a finite dataset.
+We first give such bounds without a sparsity restriction, then distinguish
+Lipschitz bounds for a prescribed parameter box from bounds that preserve
+interpolation with a prescribed number of nonzero paths.
+
+\begin{lemma}[Output-weight normalization]
+\label{lem:normalization}
+Every network~\eqref{eq:network} has an equivalent representation of the
+same width with $\widetilde v_k\in\{-1,+1\}$. The transformation preserves
+the products $v_kw_{ik}$ and $v_kb_k$, and hence the number of nonzero paths.
+\end{lemma}
+
+\begin{proof}
+If $v_k\ne0$, set $\alpha_k=|v_k|$ and define
+\[
+  \widetilde v_k=\frac{v_k}{\alpha_k},\qquad
+  \widetilde w_k=\alpha_kw_k,\qquad
+  \widetilde b_k=\alpha_kb_k.
+\]
+Since $\ReLU(\alpha t)=\alpha\ReLU(t)$ for $\alpha\ge0$,
+\[
+  \widetilde v_k\ReLU(\widetilde w_k^\top x+\widetilde b_k)
+  =\frac{v_k}{\alpha_k}\ReLU\bigl(\alpha_k(w_k^\top x+b_k)\bigr)
+  =v_k\ReLU(w_k^\top x+b_k).
+\]
+If $v_k=0$, take $(\widetilde v_k,\widetilde w_k,\widetilde b_k)=(1,0,0)$;
+the neuron's contribution remains zero. In both cases,
+$\widetilde v_k\widetilde w_{ik}=v_kw_{ik}$ and
+$\widetilde v_k\widetilde b_k=v_kb_k$.
+Applying this to every neuron preserves $f(x)$ for all $x$ and its path sparsity.
+\end{proof}
+
+Bounds on the inputs and labels alone are insufficient. Indeed, if
+$|w_{ik}|\le\bar w$ and $|v_k|\le\bar v$, the $1$-Lipschitz property of ReLU gives
+\[
+  |f(x)-f(x')|
+  \le \sum_{k=1}^{K}|v_k|\,|w_k^\top(x-x')|
+  \le K\bar v\bar w\,\|x-x'\|_1.
+\]
+For $d=1$, $N=K=2$, and $R,L>0$, take
+$(x^1,y^1)=(0,-L)$ and $(x^2,y^2)=(\varepsilon,L)$ with
+$0<\varepsilon<R$. Exact interpolation requires
+$\bar v\bar w\ge L/\varepsilon$. Thus no finite bounds depending only on
+$R,L,d,N$ suffice, even when all inputs are distinct. A positive lower
+bound on their separation supplies the additional information needed below.
+
+\begin{proposition}
+\label{prop:bounds}
+Let $d\ge1$ and $N\ge2$ be integers. Suppose that, for some
+$R>0$, $L\ge0$, and $\Delta>0$, the data satisfy
+\begin{equation}
+  x^n\in[-R,R]^d,\qquad |y^n|\le L,\qquad
+  \|x^n-x^m\|_\infty\ge\Delta\quad(n\ne m).
+  \label{eq:assumptions}
+\end{equation}
+Define
+\begin{equation}
+  B=\frac{4LN(N-1)}{\Delta}.
+  \label{eq:B}
+\end{equation}
+There exists a network~\eqref{eq:network} with $K=N$ and
+$f(x^n)=y^n$ for every $n$, satisfying
+\begin{equation}
+  \boxed{\quad
+    v_k\in\{-1,+1\},\qquad
+    |w_{ik}|\le B,\qquad
+    |b_k|\le\max\{L,dRB\}.
+  \quad}
+  \label{eq:bounds}
+\end{equation}
+No general-position or distributional assumption on the inputs is needed.
+\end{proposition}
+
+\begin{proof}
+First choose a direction that separates all projected inputs quantitatively.
+Draw the coordinates of $a$ independently and uniformly from $[-1,1]$.
+For a pair of inputs, let $h=x^n-x^m$ and choose $i$ with
+$|h_i|=\|h\|_\infty\ge\Delta$. Conditional on the other coordinates of $a$,
+the random variable $a^\top h$ is uniform on an interval of length
+$2|h_i|$. Hence, for every $\eta>0$,
+\[
+  \Pr\{|a^\top h|<\eta\}\le\frac{\eta}{|h_i|}
+  \le\frac{\eta}{\Delta}.
+\]
+There are $Q=\binom N2$ pairs. The union bound with
+$\eta=\Delta/(2Q)$ shows that the probability of any projected pair
+being closer than $\eta$ is at most $1/2$. Therefore there exists
+$a\in[-1,1]^d$ for which every projected pair has separation at least
+$\Delta/[N(N-1)]$. This random choice proves existence for arbitrary fixed
+data; it is not an assumption on the data.
+
+Fix such an $a$, and relabel the observations so that
+$t_1<\cdots<t_N$, where $t_j=a^\top x^j$. Then
+\begin{equation}
+  |t_j|\le dR,\qquad
+  \delta:=\min_{1\le j<N}(t_{j+1}-t_j)
+  \ge\frac{\Delta}{N(N-1)}.
+  \label{eq:gap}
+\end{equation}
+Define slopes and slope changes by
+\[
+  s_j=\frac{y^{j+1}-y^j}{t_{j+1}-t_j}\quad(1\le j<N),
+  \qquad
+  c_1=s_1,\quad c_j=s_j-s_{j-1}\quad(2\le j<N).
+\]
+The label bound implies
+\begin{equation}
+  |s_j|\le\frac{2L}{\delta},\qquad
+  |c_j|\le\frac{4L}{\delta}\le B.
+  \label{eq:coefficients}
+\end{equation}
+The linear spline
+\begin{equation}
+  g(t)=y^1+\sum_{j=1}^{N-1}c_j\ReLU(t-t_j)
+  \label{eq:spline}
+\end{equation}
+satisfies $g(t_1)=y^1$. On $(t_j,t_{j+1})$, its slope is
+$\sum_{\ell=1}^{j}c_\ell=s_j$, so
+$g(t_{j+1})-g(t_j)=y^{j+1}-y^j$.
+Induction gives $g(t_j)=y^j$ for every $j$.
+
+It remains to represent $g(a^\top x)$ using exactly $N$ neurons and no
+output bias. Define $e(c)=1$ for $c\ge0$ and $e(c)=-1$ for $c<0$.
+Positive homogeneity gives
+\[
+  c_j\ReLU(a^\top x-t_j)
+  =e(c_j)\ReLU\bigl(|c_j|a^\top x-|c_j|t_j\bigr).
+\]
+Use one constant neuron with
+$(v_1,w_1,b_1)=(e(y^1),0,|y^1|)$ and, for $j=1,\ldots,N-1$, set
+\[
+  v_{j+1}=e(c_j),\qquad
+  w_{j+1}=|c_j|a,\qquad b_{j+1}=-|c_j|t_j.
+\]
+These choices also handle zero coefficients. Equations~\eqref{eq:gap}
+and~\eqref{eq:coefficients} bound every input weight by $B$ and every hinge
+bias by $dRB$; the constant neuron's bias is at most $L$.
+The resulting network therefore satisfies~\eqref{eq:bounds} and interpolates
+all observations.
+\end{proof}
+
+Consistent duplicate observations may be merged before applying the result;
+identical inputs with different labels cannot be interpolated. For one
+distinct input, a constant neuron suffices with
+$\bar w=0$, $\bar b=L$, and $\bar v=1$.
+The assumption $|y^n|\le L$ concerns the training labels, not the network's
+outputs at other inputs.
+
+For the paper's formulation, valid bounds are thus
+$\bar v=1$, $\bar W_i=B$ for $i\le d$, and
+$\bar W_{d+1}=\max\{L,dRB\}$. They yield valid big-$M$ constants
+\[
+  M_n=\sum_{i=1}^{d}\bar W_i|x_i^n|+\bar W_{d+1}
+  \le dRB+\max\{L,dRB\}.
+\]
+These bounds guarantee \emph{feasibility}, not preservation of a globally
+sparsest interpolant. A certificate of sparsity optimality for this bounded
+model is therefore a certificate within the chosen parameter box.
+The formulation should retain all output-sign patterns unless an exclusion
+is justified; for example, labels of both signs rule out the all-positive
+and all-negative patterns.
+
+Finally, Lemma~\ref{lem:normalization} preserves the function, but need not
+preserve a prescribed parameter box. If the original augmented weights
+satisfy $|w_{ik}|\le\bar W_i$ (including the bias) and $|v_k|\le\bar v$,
+then $|\widetilde w_{ik}|=|v_k|\,|w_{ik}|\le\bar v\bar W_i$.
+Thus valid normalized bounds are $\widetilde{\bar W}_i=\bar v\bar W_i$
+and $\widetilde M_n=\bar v M_n$, with normalized output-weight bound $1$.
+
+\section{Lipschitz constants in terms of the paper's parameters}
+\label{sec:lipschitz}
+
+For $1\le p\le\infty$, define the global Lipschitz constant with respect
+to the input $\ell_p$ norm by
+\[
+  \Lip_p(f)=\sup_{x\ne x'}\frac{|f(x)-f(x')|}{\|x-x'\|_p}.
+\]
+All upper bounds below also hold when the domain is restricted to
+$[-R,R]^d$. Write $q$ for the dual exponent, $1/p+1/q=1$, and set
+\[
+  r_i=\sum_{k=1}^K|v_kw_{ik}|\quad(i=1,\ldots,d).
+\]
+The ReLU inequality and H\"older's inequality give
+\begin{align}
+  |f(x)-f(x')|
+  &\le\sum_{k=1}^K|v_k|\,|w_k^\top(x-x')| \notag\\
+  &\le\sum_{i=1}^d r_i|x_i-x_i'|
+   \le\|r\|_q\|x-x'\|_p,
+  \label{eq:path-lipschitz}
+\end{align}
+so $\Lip_p(f)\le\|r\|_q$. This is a simple instance of the
+path-norm approach to Lipschitz bounds; see, for example,
+Gonon et al.~\cite{gonon2024} for a more general treatment.
+Bias paths do not appear in $r$: the bias cancels in the difference of
+pre-activations. Biases can nevertheless affect the actual Lipschitz
+constant by changing which neurons are active together.
+
+In the paper's notation, $|w_{ik}|\le\bar W_i$ and
+$|v_k|\le\bar v$ therefore imply
+\begin{equation}
+  \boxed{\Lip_p(f)\le K\bar v
+    \| (\bar W_1,\ldots,\bar W_d)\|_q.}
+  \label{eq:box-lipschitz}
+\end{equation}
+For a common input-weight bound $\bar W_i=\bar w$, this becomes
+\begin{equation}
+  \Lip_1(f)\le K\bar v\bar w,\qquad
+  \Lip_2(f)\le K\bar v\bar w\sqrt d,\qquad
+  \Lip_\infty(f)\le K\bar v\bar w d.
+  \label{eq:three-norms}
+\end{equation}
+These are upper bounds for \emph{every} network in the box, rather than
+equalities for a particular network. For example, two large, cancelling
+neurons can represent the zero function. Consequently, bounds on weight
+magnitudes imply Lipschitz bounds, but a Lipschitz bound does not bound
+the weights of an arbitrary representation.
+
+\paragraph{A sharper bound for the interpolant constructed above.}
+Substituting $K=N$, $\bar v=1$, and $\bar w=B$ in
+\eqref{eq:box-lipschitz} gives $\Lip_p(f)\le NBd^{1/q}$ throughout
+the box of Proposition~\ref{prop:bounds}. The particular interpolant
+in its proof satisfies a substantially smaller bound. The spline
+\eqref{eq:spline} has slopes $0,s_1,\ldots,s_{N-1}$, including on
+the two unbounded end intervals. Thus
+\begin{equation}
+  \boxed{\Lip_p\bigl(g(a^\top\cdot)\bigr)
+  \le\|a\|_q\max_j|s_j|
+  \le\frac{2LN(N-1)}{\Delta}\,d^{1/q}
+  =\frac B2\,d^{1/q}.}
+  \label{eq:constructed-lipschitz}
+\end{equation}
+In particular, the Euclidean constant is at most
+$2LN(N-1)\sqrt d/\Delta$, while the $\ell_\infty$-input constant
+is at most $2LN(N-1)d/\Delta$. The radius $R$ controls the bias
+bounds but is absent from these slope bounds.
+
+Every exact interpolant also satisfies the data-based lower bound
+\begin{equation}
+  \Lip_p(f)\ge
+  \ell_p^{\mathrm{data}}
+  :=\max_{n\ne m}\frac{|y^n-y^m|}{\|x^n-x^m\|_p}.
+  \label{eq:data-lipschitz}
+\end{equation}
+Under~\eqref{eq:assumptions}, $\ell_p^{\mathrm{data}}\le2L/\Delta$.
+This last inequality bounds a necessary lower bound; it does not say
+that every interpolating network has Lipschitz constant at most
+$2L/\Delta$.
+
+\section{At most \texorpdfstring{$T$}{T} nonzero paths}
+\label{sec:path-budget}
+
+Use the paper's convention, which includes bias paths, and write
+\begin{equation}
+  P=\sum_{k=1}^K\left(
+       \sum_{i=1}^d\mathbf{1}_{\{v_kw_{ik}\ne0\}}
+       +\mathbf{1}_{\{v_kb_k\ne0\}}\right)\le T.
+  \label{eq:path-budget}
+\end{equation}
+Here $T$ is a nonnegative integer. It counts paths in the chosen
+representation, rather than an invariant of all representations of
+the same function. Define
+\[
+  m_i=\#\{k:v_kw_{ik}\ne0\},\qquad
+  P_x=\sum_{i=1}^d m_i\le T.
+\]
+In particular, bias paths consume part of $T$ without contributing
+directly to~\eqref{eq:path-lipschitz}.
+
+\subsection{Lipschitz bounds when the weight bounds are fixed}
+
+Since $r_i\le\bar v\bar W_i m_i$, the support-sensitive bound is
+\begin{equation}
+  \boxed{\Lip_p(f)\le\bar v
+      \|(\bar W_1m_1,\ldots,\bar W_dm_d)\|_q.}
+  \label{eq:support-lipschitz}
+\end{equation}
+For uniform input-weight bounds, let
+\[
+  A=\bar v\bar w,\qquad U=\min\{T,Kd\},\qquad C=\min\{K,U\}.
+\]
+Using $m_i\le K$ and $\sum_i m_i\le U$ yields
+\begin{equation}
+  \boxed{\Lip_1(f)\le AC,\qquad
+         \Lip_2(f)\le A\sqrt{UC},\qquad
+         \Lip_\infty(f)\le AU.}
+  \label{eq:sparse-lipschitz}
+\end{equation}
+For the middle inequality,
+$\sum_i m_i^2\le(\max_i m_i)\sum_i m_i\le CU$.
+If the actual value of $P_x$ is known, it can replace $T$ in $U$.
+For the paper, set $K=N$; after normalization, set $\bar v=1$.
+In particular, $\Lip_\infty(f)\le T\bar w$ in the normalized model.
+When $T\ge Kd$, these bounds reduce to~\eqref{eq:three-norms}.
+
+Combining~\eqref{eq:data-lipschitz} and~\eqref{eq:sparse-lipschitz}
+gives necessary conditions for interpolation in the prescribed box:
+for $T>0$,
+\begin{equation}
+  A\ge\max\left\{
+    \frac{\ell_1^{\mathrm{data}}}{C},\,
+    \frac{\ell_2^{\mathrm{data}}}{\sqrt{UC}},\,
+    \frac{\ell_\infty^{\mathrm{data}}}{U}\right\}.
+  \label{eq:necessary-weight-bound}
+\end{equation}
+These conditions are not sufficient. For $T=0$, the architecture
+\eqref{eq:network} represents only the zero function. More generally,
+path counting alone gives no magnitude bound: even the one-path
+function $f(x)=c\ReLU(x_1)$ has arbitrarily large Lipschitz constant
+as $c$ increases.
+
+\paragraph{Big-$M$ constants for a fixed box.}
+In the normalized model, a global budget of $T$ paths implies that
+each neuron has at most $T$ nonzero augmented incoming coefficients.
+For sample $n$, sort the $d+1$ numbers
+\[
+  \bar W_1|x_1^n|,\ldots,\bar W_d|x_d^n|,\bar W_{d+1}
+\]
+as $h_{(1)}^n\ge\cdots\ge h_{(d+1)}^n\ge0$. Then a valid
+replacement for the box-based pre-activation bound is
+\begin{equation}
+  M_n(T)=\sum_{j=1}^{\min\{T,d+1\}}h_{(j)}^n.
+  \label{eq:sparse-bigM}
+\end{equation}
+This tightens the big-$M$ calculation for a \emph{given} box. It does
+not establish that the box contains a $T$-path interpolant.
+
+\subsection{When the constructive bounds still guarantee feasibility}
+
+For $K=N$ (or $K\ge N$ by zero padding), the construction in
+Proposition~\ref{prop:bounds} uses at most one
+bias path for its constant neuron, and at most $d+1$ paths for each
+of its $N-1$ hinge neurons. Hence
+\begin{equation}
+  T\ge 1+(N-1)(d+1)
+  \label{eq:sufficient-budget}
+\end{equation}
+is sufficient for the same weight, bias, and constructive Lipschitz
+bounds to remain valid. This is only a sufficient budget; zero spline
+coefficients, projection coordinates, or biases can reduce the count.
+One cannot simply replace $N$ by $T$ in $B$: $N$ counts observations,
+whereas $T$ counts nonzero coefficients across neurons.
+
+A useful refinement is possible if a subset $S$ of $s\ge1$ input
+coordinates already separates the observations. Set
+\[
+  \Delta_S=\min_{n\ne m}\|x_S^n-x_S^m\|_\infty>0.
+\]
+Applying Proposition~\ref{prop:bounds} in those $s$ coordinates gives
+an interpolant with zero weights outside $S$, at most
+$1+(N-1)(s+1)$ paths, and
+\begin{align}
+  |w_{ik}|&\le B_S:=\frac{4LN(N-1)}{\Delta_S},\qquad
+  |b_k|\le\max\{L,sRB_S\}, \notag\\
+  \Lip_p(f)&\le\frac{2LN(N-1)}{\Delta_S}s^{1/q}.
+  \label{eq:feature-subset}
+\end{align}
+Thus a smaller feature set can give a smaller sufficient path budget,
+but the separation in that feature set, $\Delta_S$, controls the
+required magnitudes.
+
+\subsection{Small path budgets can force arbitrarily large constants}
+
+The pairwise separation $\Delta$ is enough for the unrestricted
+construction, but it is not enough to bound the weights or the
+Lipschitz constant of a sparse interpolant, even conditional on its
+existence. The following example makes the distinction explicit.
+
+\begin{proposition}[No uniform sparse bound from $R,L,\Delta,d,N,K,T$]
+\label{prop:sparse-counterexample}
+Fix $d=2$, $N=K=3$, $R=3$, $L=1$, $\Delta=1$, and $T=2$.
+For $0<\varepsilon<1$, consider
+\begin{equation}
+  (0,0)\mapsto0,\qquad (1,1)\mapsto1,\qquad
+  (2,2+\varepsilon)\mapsto1.
+  \label{eq:sparse-counterexample}
+\end{equation}
+These data satisfy~\eqref{eq:assumptions} with the fixed constants above
+and admit a two-path interpolant. Nevertheless, every interpolant with
+at most two paths has
+\begin{align}
+  \max_{i,k}|v_kw_{ik}|&\ge 1+\varepsilon^{-1}, \notag\\
+  \Lip_1(f)&\ge1+\varepsilon^{-1}, \notag\\
+  \Lip_2(f)&\ge\sqrt{(1+\varepsilon^{-1})^2+\varepsilon^{-2}}, \notag\\
+  \Lip_\infty(f)&\ge1+2\varepsilon^{-1}.
+  \label{eq:sparse-divergence}
+\end{align}
+All four lower bounds are attained by a single-neuron interpolant.
+In contrast, a three-path interpolant has input weights and bias
+magnitudes at most $1$ and $\Lip_p(f)=1$ for every $p$.
+\end{proposition}
+
+\begin{proof}
+The two-path function
+\[
+  f_\varepsilon(x)=\ReLU\bigl((1+\varepsilon^{-1})x_1
+                                      -\varepsilon^{-1}x_2\bigr)
+\]
+interpolates the data. It can be padded with zero neurons to width $3$.
+
+To prove the lower bounds for every two-path interpolant, first exclude
+bias paths. A constant-only network cannot fit the data. If the budget
+allows one input path and one bias path in different neurons, the value
+at the origin forces the constant contribution to vanish. The remaining
+one-path function is homogeneous in a single coordinate and cannot
+take value $1$ at both positive observations. If the two paths lie in
+the same neuron, the function is $v\ReLU(wx_i+b)$. Its equal positive
+values at the two distinct positive $x_i$ values force $w=0$, which
+contradicts the value at the origin. Thus no bias path is possible.
+
+With no bias paths, the two nonzero input paths either belong to one
+neuron or to two neurons. In the first case, that neuron must be active
+at $(1,1)$ and $(2,2+\varepsilon)$; write its effective input
+coefficients as $(\alpha,\beta)$. In the second case, each neuron has
+one input weight and is either identically inactive or linear on the
+positive orthant. Write the coefficients of their sum there as
+$(\alpha,\beta)$. In either case interpolation requires
+\[
+  \alpha+\beta=1,\qquad
+  2\alpha+(2+\varepsilon)\beta=1,
+\]
+so $\alpha=1+\varepsilon^{-1}$ and $\beta=-\varepsilon^{-1}$.
+Both coordinates must therefore have a path, leaving exactly one path
+per coordinate. Their products have these magnitudes, and the gradient
+near $(1,1)$ is $(\alpha,\beta)$. Taking its dual norms proves
+\eqref{eq:sparse-divergence}, even on $[-3,3]^2$.
+The displayed $f_\varepsilon$ attains the bounds.
+
+Finally,
+\[
+  f_3(x)=\ReLU(x_1)-\ReLU(x_1-1)
+\]
+fits all three observations and has three paths, including the second
+neuron's bias. Its slopes in $x_1$ are $0,1,0$, proving the claim.
+\end{proof}
+
+Thus reducing the allowed number of paths can increase the smallest
+achievable Lipschitz constant without bound, despite the smaller
+upper bound~\eqref{eq:sparse-lipschitz} for a \emph{fixed} weight box.
+The sparse interpolant may require a much larger box. Here the
+unrestricted construction has $B=24$, but every two-path interpolant
+requires a normalized input weight greater than $24$ when
+$\varepsilon<1/23$. The two-path interpolants are sparsity-optimal,
+since a one-path interpolant is impossible. This also shows concretely
+why the earlier box need not preserve sparsity optimality.
+
+\section{Data-dependent bounds that preserve sparse feasibility}
+\label{sec:conditioning}
+
+For a \emph{fixed} dataset, finite bounds containing a sparse
+interpolant do exist whenever that sparsity level is feasible. The
+additional information needed can be expressed through the conditioning
+of finitely many linear systems. The following bound is theoretical;
+enumerating those systems can be expensive.
+
+Normalize the output weights, fix their signs $\sigma_k\in\{-1,+1\}$,
+fix the training activation indicators $z_k^n\in\{0,1\}$, and fix
+a set $S$ of at most $T$ allowed augmented incoming coefficients.
+Let $u\in\mathbb{R}^{s}$ collect those coefficients, where $s=|S|$,
+and let $\widetilde x^n=(x^n,1)$. Interpolation and consistency of
+the chosen activations are exactly the linear system
+\begin{align}
+  \sum_{k=1}^K\sigma_k z_k^n
+       \sum_{i:(i,k)\in S}u_{ik}\widetilde x_i^n&=y^n
+       &&(n=1,\ldots,N), \notag\\
+  (2z_k^n-1)\sum_{i:(i,k)\in S}u_{ik}\widetilde x_i^n&\ge0
+       &&(n=1,\ldots,N;\ k=1,\ldots,K).
+  \label{eq:pattern-polyhedron}
+\end{align}
+At zero pre-activation either indicator is allowed. No coefficient in
+$S$ is required to be nonzero, so a solution can use fewer than $s$ paths.
+
+For fixed inputs $X$, width $K$, and budget $T\ge1$, consider all
+supports $S$ with $1\le|S|\le\min\{T,K(d+1)\}$ and all sign and
+activation patterns. From the coefficient rows of each
+system~\eqref{eq:pattern-polyhedron}, take every nonempty linearly
+independent subset of rows, forming a full-row-rank matrix $D$.
+Define
+\begin{equation}
+  \gamma_T(X;K)=\min_D\sigma_{\min}(D)>0,
+  \qquad
+  H_T=\frac{\sqrt{\min\{N,T\}}\,L}{\gamma_T(X;K)},
+  \label{eq:conditioning-constant}
+\end{equation}
+where $\sigma_{\min}(D)$ is the smallest of the positive singular
+values of the full-row-rank matrix. There are finitely many such
+matrices, and the bias coordinate ensures this collection is nonempty.
+Thus the minimum is positive for fixed $X$, although it need not be
+bounded away from zero as $X$ varies subject to~\eqref{eq:assumptions}.
+
+\begin{proposition}[A box preserving feasible sparse patterns]
+\label{prop:conditioned-bound}
+If the data with $|y^n|\le L$ admit a width-$K$ interpolant with
+at most $T\ge1$ paths, then they admit one with
+\begin{equation}
+  v_k\in\{-1,+1\},\qquad
+  \left(\sum_k\|w_k\|_2^2+\sum_k b_k^2\right)^{1/2}\le H_T.
+  \label{eq:conditioned-norm}
+\end{equation}
+In particular, the coordinate bounds $|w_{ik}|,|b_k|\le H_T$
+contain an interpolant for every feasible choice of support, output
+signs, and training activations with at most $T$ paths.
+\end{proposition}
+
+\begin{proof}
+For any feasible choice of the discrete patterns, take the point $u^*$
+of minimum Euclidean norm in the closed polyhedron
+\eqref{eq:pattern-polyhedron}. Choose linearly independent rows $D$
+spanning its equality rows and its active inequality rows, and write
+$Du^*=h$. If there are no independent rows, the minimum-norm point
+is zero and the conclusion is immediate. Otherwise, every direction
+in the null space of $D$ can be followed a sufficiently small distance
+in either sign while remaining feasible: it preserves the tight
+constraints and the remaining inequalities have positive slack.
+Minimality of $\|u^*\|_2$ therefore implies that $u^*$ is orthogonal
+to this null space. Hence $u^*=D^\dagger h$, the minimum-norm solution
+of $Du=h$.
+
+The entries of $h$ are either training labels from selected equality
+rows or zeros from active activation inequalities. There are at most
+$\min\{N,s\}\le\min\{N,T\}$ selected label rows, so
+\[
+  \|u^*\|_2\le\frac{\|h\|_2}{\sigma_{\min}(D)}
+    \le\frac{\sqrt{\min\{N,T\}}L}{\gamma_T(X;K)}=H_T.
+\]
+Setting all coordinates outside $S$ to zero gives the required network.
+The all-zero labels also admit the zero network directly.
+\end{proof}
+
+For the particular interpolant in Proposition~\ref{prop:conditioned-bound},
+Cauchy--Schwarz and~\eqref{eq:conditioned-norm} give
+\begin{equation}
+  \Lip_1(f)\le\Lip_2(f)\le\sqrt{\min\{K,T\}}\,H_T,
+  \qquad
+  \Lip_\infty(f)\le\sqrt{\min\{Kd,T\}}\,H_T.
+  \label{eq:conditioned-lipschitz}
+\end{equation}
+Indeed, at most $\min\{K,T\}$ neurons have nonzero input weights,
+and at most $\min\{Kd,T\}$ input-weight entries are nonzero.
+A valid box-based big-$M$ is
+$M_n=H_T(\sum_i|x_i^n|+1)\le H_T(dR+1)$, with the improvement
+\eqref{eq:sparse-bigM} also available.
+
+The conditioning dependence cannot be discarded: in
+Proposition~\ref{prop:sparse-counterexample}, the two interpolation
+rows for the nonzero observations contain the matrix
+\[
+  \begin{pmatrix}1&1\\2&2+\varepsilon\end{pmatrix},
+\]
+whose determinant is $\varepsilon$ and whose smallest singular value
+tends to zero. Pairwise separation remains at least $1$ throughout.
+
+Unlike Proposition~\ref{prop:bounds},
+Proposition~\ref{prop:conditioned-bound} can preserve sparsity
+optimality: if a feasible incumbent has at most $T$ paths, some globally
+sparsest width-$K$ interpolant also has at most $T$ paths, and applying
+the proposition to its pattern places an equally sparse interpolant
+in this box. Computing a useful lower bound on $\gamma_T(X;K)$ is
+a separate challenge. Without that conditioning information, a
+verified sparse construction, or another sparsity-preserving argument,
+the bound $B$ and heuristic bounds inferred from training establish
+no such global sparsity certificate.
+
+\begin{thebibliography}{1}
+\bibitem{gonon2024}
+Antoine Gonon, Nicolas Brisebarre, Elisa Riccietti, and R\'emi Gribonval.
+\newblock A path-norm toolkit for modern networks: Consequences, promises
+  and challenges.
+\newblock In \emph{International Conference on Learning Representations},
+  2024.
+\newblock \href{https://proceedings.iclr.cc/paper_files/paper/2024/file/b3732a13897c4cea145c3bdece80de64-Paper-Conference.pdf}{Conference paper}.
+\end{thebibliography}
+
+\end{document}

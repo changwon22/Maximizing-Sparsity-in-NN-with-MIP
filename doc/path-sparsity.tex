@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\ind}{\mathbf{1}}
+
+\title{Path Sparsity versus Parameter Sparsity\\
+  in Two-Layer ReLU Networks}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+Path sparsity is a meaningful measure of neural-network complexity, but it
+does not count every nonzero parameter. For a single-hidden-layer,
+single-output ReLU network, the relationship is exact: after removing
+disconnected neurons, the total nonzero parameter count equals the path
+count plus the number of retained neurons. Consequently, minimizing path
+sparsity need not minimize the total number of nonzero parameters.
+
+Nakhleh and Nowak~\cite{nakhleh2025} consider, in their multivariate
+formulation, networks of the form
+\begin{equation}
+  f_\theta(x)=\sum_{j=1}^{K}v_j\sigma(w_j^\top x+b_j),
+  \qquad \sigma(t)=\max\{0,t\},
+  \qquad x\in\mathbb{R}^d.
+  \label{eq:network}
+\end{equation}
+Write $\widetilde w_j=(w_j^\top,b_j)^\top$ and
+$\widetilde x=(x^\top,1)^\top$. Their regularizer and sparsity objective are
+\begin{equation}
+  R_p(\theta)=\sum_{j=1}^{K}\|v_j\widetilde w_j\|_p^p,
+  \qquad
+  P(\theta)=\sum_{j=1}^{K}\|v_j\widetilde w_j\|_0,
+  \label{eq:objectives}
+\end{equation}
+where $\|z\|_0$ denotes the number of nonzero coordinates of $z$.
+Thus hidden biases are included, but output weights are not counted
+separately. Their Theorem~4.1 establishes that, for an interpolable dataset
+of $N$ points and width $K\ge N$, every global minimum of $R_p$ subject to
+interpolation minimizes $P$ when $p>0$ is sufficiently small, with a
+data-dependent threshold~\cite[Section~4, Eqs.~(7)--(9)]{nakhleh2025}.
+The comparisons and counterexample below are deductions from these
+definitions, rather than additional claims attributed to the paper.
+
+There are three mathematical reasons to regard this choice as natural.
+First, it respects ReLU's positive homogeneity. For every $t>0$,
+\begin{equation}
+  v_j\sigma(w_j^\top x+b_j)
+  =\frac{v_j}{t}\sigma(tw_j^\top x+tb_j).
+  \label{eq:rescaling}
+\end{equation}
+This transformation changes the magnitudes of individual parameters
+without changing the function. The products $v_jw_{ji}$ and $v_jb_j$
+remain unchanged, so $R_p$ ignores the arbitrary allocation of scale
+between layers. An ordinary parameter penalty
+$\sum_j(|v_j|^p+\|\widetilde w_j\|_p^p)$ generally does not have this
+invariance. Ordinary $\ell_0$ parameter counting, however, already is
+invariant under~\eqref{eq:rescaling}; homogeneity alone therefore does not
+justify preferring path counting over total nonzero counting.
+
+Second, the output-weight magnitude can be absorbed into the incoming
+coefficients. When $v_j\ne0$,
+\begin{equation}
+  v_j\sigma(\widetilde w_j^\top\widetilde x)
+  =\sgn(v_j)\sigma\bigl((|v_j|\widetilde w_j)^\top\widetilde x\bigr).
+  \label{eq:normalization}
+\end{equation}
+After this normalization, the output weights are signs and the incoming
+vectors contain the continuous coefficients. Path sparsity counts the
+nonzero coordinates of these vectors. This gives a reasonable notion of
+complexity after removing a scaling redundancy. Nevertheless, a sign is
+still a nonzero output weight, and each additional neuron still has an
+implementation cost. Normalization does not make those costs disappear.
+
+Third, the products of weights are useful effective coefficients for
+analysis. On a fixed activation pattern, interpolation is linear in these
+coefficients. The paper exploits this in its finite-dimensional
+reformulation~\cite[Lemma~4.1]{nakhleh2025}. A coordinatewise $\ell_p$
+penalty then approaches a coordinatewise nonzero count as $p\downarrow0$:
+\[
+  \lim_{p\downarrow0}|z|^p=\ind_{\{z\ne0\}}.
+\]
+This pointwise limit by itself does not prove equivalence of minimizers;
+that requires additional analysis. The interpretation here is that path
+sparsity combines a useful complexity measure with a convenient proof
+structure, rather than being the only possible definition of sparsity.
+
+For the exact comparison, remove every neuron with $v_j=0$ or
+$\widetilde w_j=0$, since its contribution is identically zero. Let $M$
+denote the number of retained neurons. This is a structural count and
+does not assert that a neuron is activated at every data point. The
+architecture~\eqref{eq:network} has no separate output bias or affine
+skip connection.
+
+\begin{proposition}[Relationship between the counts]
+\label{prop:counts}
+For a network reduced as above, let $S$ count all nonzero input weights,
+hidden biases, and output weights. Then
+\begin{align}
+  P&=\sum_{j=1}^{M}
+       \bigl(\|w_j\|_0+\ind_{\{b_j\ne0\}}\bigr),
+       \label{eq:path-count}\\
+  S&=P+M.
+       \label{eq:total-count}
+\end{align}
+In particular, $P\le S\le2P$.
+\end{proposition}
+
+\begin{proof}
+Every retained output weight is nonzero, so
+$\|v_j\widetilde w_j\|_0=\|\widetilde w_j\|_0$.
+Each retained neuron contributes one additional nonzero output weight
+to $S$, proving~\eqref{eq:total-count}. Each such neuron has at least one
+nonzero incoming coefficient, so $M\le P$, yielding the bounds.
+\end{proof}
+
+The architectural reason is simple: each nonzero incoming coefficient
+creates one nonzero path to the scalar output, treating a bias as an edge
+from a constant input. All paths through a neuron share its outgoing
+edge. The path count does not charge separately for that edge. If a
+separate output bias $c$ is included, its contribution to the total count
+is $\ind_{\{c\ne0\}}$ in addition to~\eqref{eq:total-count}.
+
+For a fixed number $M$ of retained neurons, minimizing $P$ and $S$ is
+equivalent. Fixing the available width $K$ does not imply that $M$ is
+fixed. If every retained neuron has exactly $r$ nonzero incoming
+coefficients, then $P=rM$ and $S=(r+1)M$, so the objectives again agree.
+When both $M$ and the incoming supports can vary, the bound
+$P\le S\le2P$ does not imply that the minimizers coincide.
+
+The following example shows that the distinction persists even at global
+minima of the continuous regularizer.
+
+\begin{samepage}
+\begin{proposition}[A path-optimal network need not be parameter-optimal]
+\label{prop:example}
+Consider interpolation of the three observations
+\begin{equation}
+  (0,0)\mapsto0,\qquad (1,0)\mapsto1,\qquad (0,1)\mapsto1
+  \label{eq:data}
+\end{equation}
+by networks~\eqref{eq:network}. Both
+\[
+  f_A(x)=\sigma(x_1+x_2),
+  \qquad
+  f_B(x)=\sigma(x_1)+\sigma(x_2)
+\]
+globally minimize $P$ and, for every $0<p\le1$, globally minimize $R_p$.
+However, $f_B$ has more nonzero parameters than necessary:
+\begin{center}
+\begin{tabular}{lccc}
+  \toprule
+  Network & Paths $P$ & Neurons $M$ & Total nonzeros $S$\\
+  \midrule
+  $f_A$ & 2 & 1 & 3\\
+  $f_B$ & 2 & 2 & 4\\
+  \bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+\end{samepage}
+
+\begin{proof}
+Both networks interpolate~\eqref{eq:data}; all their biases are zero.
+A network with only one nonzero path can depend on at most one input
+coordinate, or be constant if its only incoming coefficient is a bias.
+It cannot fit~\eqref{eq:data}, which requires a change in output when
+either coordinate is increased from zero. Hence $P\ge2$, and both
+displayed networks attain this bound.
+
+To verify optimality for $R_p$, let $e_i$ denote the $i$th coordinate
+vector. For any interpolating network, the $1$-Lipschitz property of
+ReLU gives, for $i=1,2$,
+\begin{align*}
+  1
+  &=|f_\theta(e_i)-f_\theta(0)|\\
+  &=\left|\sum_j v_j
+       \bigl(\sigma(w_{ji}+b_j)-\sigma(b_j)\bigr)\right|\\
+  &\le\sum_j|v_jw_{ji}|.
+\end{align*}
+Using $(a+b)^p\le a^p+b^p$ for $a,b\ge0$ and $0<p\le1$, we obtain
+\begin{equation}
+  R_p(\theta)
+  \ge\sum_{i=1}^{2}\sum_j|v_jw_{ji}|^p
+  \ge\sum_{i=1}^{2}\left(\sum_j|v_jw_{ji}|\right)^p
+  \ge2.
+  \label{eq:lower-bound}
+\end{equation}
+Both $f_A$ and $f_B$ attain $R_p=2$. Their total parameter counts follow
+from Proposition~\ref{prop:counts}. In fact, $S=3$ is minimal: every
+interpolant has $P\ge2$ and at least one retained neuron. Either network
+can be padded with zero neurons to meet any width requirement $K\ge3$.
+\end{proof}
+
+This example establishes that the sets of minimizers can differ; it does
+not claim that the two objectives always select different networks.
+The two displayed functions agree on the observations but need not agree
+elsewhere. This is appropriate because the optimization problem asks
+for interpolation, rather than representation of a fixed function on
+all of $\mathbb{R}^d$.
+
+There is a separate convention in the paper's one-dimensional input
+analysis. Section~3 uses
+\begin{equation}
+  f(x)=\sum_jv_j\sigma(w_jx+b_j)+ax+c,
+  \qquad
+  P_{\mathrm{1D}}=\sum_j\ind_{\{v_jw_j\ne0\}},
+  \label{eq:univariate}
+\end{equation}
+leaving hidden biases and the affine term unpenalized. Its minimum has a
+minimum-knot interpretation~\cite[Section~3, Eqs.~(1)--(6)]{nakhleh2025}.
+After removing zero terms and absorbing constant-only neurons into $c$,
+let $M$ be the number of remaining nonlinear neurons and let $B$ count
+their nonzero biases. Then $P_{\mathrm{1D}}=M$, whereas the total nonzero
+parameter count in this representation is
+\[
+  S_{\mathrm{1D}}=2M+B+\ind_{\{a\ne0\}}+\ind_{\{c\ne0\}}.
+\]
+An arbitrary representation can also have several neurons with coincident
+or cancelling knots, so its neuron count need not equal the number of
+knots of its represented function. Single output must not be confused
+with single input, and the bias conventions in the two formulations
+must be kept distinct.
+
+Path sparsity is therefore a fair measure of nonzero incoming
+coefficients on retained neurons, or of nonzero continuous coefficients
+after output-magnitude normalization. It is not automatically a complete
+measure of storage, arithmetic cost, or total nonzero weights. If an
+optimization model charges for every nonzero weight in both layers, its
+objective is $S=P+M$ under the conventions above. A guarantee of minimum
+$P$ does not establish minimum $S$, as Proposition~\ref{prop:example}
+shows. Reporting $P$, $M$, and $S$ separately makes the distinction explicit.
+
+\begin{thebibliography}{1}
+\bibitem{nakhleh2025}
+Julia Nakhleh and Robert D. Nowak.
+\newblock Global minimizers of $\ell^p$-regularized objectives yield the
+  sparsest ReLU neural networks.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~38, 2025.
+\newblock \href{https://proceedings.neurips.cc/paper_files/paper/2025/hash/83f74821c4b7b35219f463913dedc94d-Abstract-Conference.html}{NeurIPS proceedings}.
+\end{thebibliography}
+
+\end{document}

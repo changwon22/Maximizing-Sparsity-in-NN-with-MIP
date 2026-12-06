@@ -1,0 +1,1061 @@
+% This is samplepaper.tex, a sample chapter demonstrating the
+% LLNCS macro package for Springer Computer Science proceedings;
+% Version 2.25 of 2026/09/03
+%
+\documentclass[runningheads,orivec]{llncs}
+%
+\usepackage[T1]{fontenc}
+% T1 fonts will be used to generate the final print and online PDFs,
+% so please use T1 fonts in your manuscript whenever possible.
+% Other font encondings may result in incorrect characters.
+%
+
+\usepackage{newtxtext}       % 
+\usepackage[varvw]{newtxmath}       % selects Times Roman as basic font
+\allowdisplaybreaks[1] % Permit long formulations to break across pages.
+
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage{tabularx}
+% Used for displaying a sample figure. If possible, figure files should
+% be included in EPS format.
+%
+% If you use the hyperref package, please uncomment the following two lines
+% to display URLs in blue roman font according to Springer's eBook style:
+%\usepackage{color}
+%\renewcommand\UrlFont{\color{blue}\rmfamily}
+%\urlstyle{rm}
+%
+
+\usepackage{xurl} 
+\usepackage{hyperref}
+\usepackage{enumerate}
+\usepackage{enumitem}
+
+\DeclareMathOperator{\ReLU}{ReLU}
+\DeclareMathOperator{\sgn}{sgn}
+
+\begin{document}
+%
+%\title{Optimal classification/Perfect training with the smallest possible neural network}
+%\title{Not a weight to spare, but no room for misclassification: What is the sparsest neural network that fits the data?}
+%\title{Everything memorized, yet not a weight to spare: 
+%\title{Teeny tiny neural networks that we can interpret; or 
+\title{What is the sparsest neural network that fits the data?}
+%
+\titlerunning{What is the sparsest neural network that fits the data?}
+% If the paper title is too long for the running head, you can set
+% an abbreviated paper title here
+%
+%\author{First Author\inst{1}\orcidID{0000-1111-2222-3333} \and
+%Second Author\inst{2,3}\orcidID{1111-2222-3333-4444} \and
+%Third Author\inst{3}\orcidID{2222--3333-4444-5555}}
+\author{Changwon Lee\inst{1} \and Jeff Linderoth\inst{2} \and Thiago Serra\inst{3}}
+%
+\authorrunning{C. Lee et al.}
+% First names are abbreviated in the running head.
+% If there are more than two authors, 'et al.' is used.
+%
+\institute{Georgia Institute of Technology, Atlanta GA, United States \\
+\email{changwon@gatech.edu} \and
+University of Wisconsin-Madison, Madison WI, United States \\
+\email{linderoth@wisc.edu} \and
+University of Iowa, Iowa City IA, United States\\
+\email{thiago-serra@uiowa.edu}
+}
+%
+\maketitle              % typeset the header of the contribution
+%
+\begin{abstract}
+%The abstract should briefly summarize the contents of the paper in
+%150--250 words.
+
+% Motivation
+Perfect memorization in neural networks, which consists of training them to zero error, 
+is generally associated with overparameterized networks. 
+% Problem
+So how can we memorize while minimizing parameter count? 
+% Previous work
+Nakhleh and Nowak recently showed that, for single-hidden-layer ReLU networks, this can be formulated as a constrained optimization problem with a nonlinear yet almost-everywhere differentiable objective function that can be heuristically solved by gradient descent. 
+% Approach
+Bridging the gap from existential to certifiable sparsity, 
+we approach sparse memorization 
+by (1) formulating it as a mixed-integer linear program for proven optimality; 
+and (2) leveraging formulation symmetries and network structure for better scalability.
+% Conclusion
+\textbf{ADD SOMETHING ABOUT THE RESULTS LATER.}
+
+
+\keywords{MILP \and Optimal classification \and ReLU networks \and Symmetry breaking.}
+\end{abstract}
+%
+%
+%
+\section{Introduction}
+
+\emph{What neural network is big enough to fit the data?} 
+The conventional answer to this question has more to do with how we train neural networks 
+than with what they are capable of representing.  
+Neural networks are generally trained by solving unconstrained optimization problems using first-order methods, 
+where the objective function is known as the \emph{loss function} and the optimization algorithm is known as \emph{gradient descent}. 
+While an appealing aspect of this approach is that gradient descent is cheap, 
+ensuring convergence is generally easier if the neural network has more parameters than necessary (see Section~\ref{sec:parameters}). 
+In other words, this question makes us put training ahead of representation. 
+
+In this paper, we reframe the question to put representation ahead of the algorithm:
+
+\begin{center}
+\emph{What is the smallest neural network that fits the data?} 
+\end{center}
+
+\emph{Why should this matter?} 
+We start with a short answer: 
+because the authors love optimization and this is as good an optimization problem to solve as many. 
+Then we expand on another, more sophisticated answer:   
+because this can help us understand what can be represented with neural networks, 
+ultimately allowing for a broader application in resource-constrained settings---and even for interpreting what neural networks do. 
+
+In classic machine learning, 
+\emph{memorization} is regarded as being in tension with \emph{generalization}: 
+performance on test data may degrade if 
+we fit the model too closely to the training data, 
+for which reason this is often called \emph{overfitting}. 
+Indeed, we may say that the inability to train models to optimality has been seen as a blessing in disguise because suboptimality may act as an implicit form of \emph{regularization}~\cite{dietterich1995overfitting}, 
+which more often consists of extra terms in the loss function to  balance fit with other desirable traits. 
+
+In modern machine learning, 
+that tension finds another resolution with the \emph{double-descent curve}~\cite{belkin2019reconciling}: 
+small models fall under the \emph{underparameterized regime} from classic machine learning,  
+in which performance on test data initially improves with capacity,  but then worsens as capacity nears the \emph{interpolation threshold}; 
+whereas large models fall under the \emph{overparameterized regime},  in which performance on test data improves past that threshold because the training data can be memorized in multiple ways, 
+with gradient descent and regularization inducing convergence to models that generalize better. 
+%
+In fact, 
+the discussion about memorization in neural networks has largely focused on the overparameterized regime~(see Section~\ref{sec:memorization}), which is not our focus here.
+
+Within the underparameterized regime, 
+we posit that minimizing the number of parameters for memorization can be a plausible form of regularization. 
+We anticipate at least two objections to approaching neural network training in this way: 
+(1) reducing the number of parameters to a global minimum can be a difficult optimization problem; and 
+(2) memorizing noisy data can hurt generalization. 
+One possible resolution to both is by working with a set of training data 
+that is small enough to be curated, 
+but yet large enough to be representative. 
+While this may not be viable in general, 
+it does provide an opportunity for neural networks to be satisfactorily applied to simpler tasks. 
+
+The two main contributions of this paper are aligned with those objections and their proposed resolution. In a nutshell, they consist of answering the following questions:
+\begin{itemize}
+\item How to formulate and solve the problem of fitting data to the sparsest neural network?
+\item What classification tasks may lead to an interpretable sparse neural network?
+\end{itemize}
+
+Nevertheless, 
+this paper dedicates more of its focus to answering the first question. 
+In fact, 
+this work has been inspired by by Nakhleh and Nowak~\cite{nakhleh2025global} (see Section~\ref{sec:julia_rob}), 
+who studied how to formulate this problem with a nonconvex yet almost-everywhere differentiable objective function 
+and presented an heuristic method inspired by this result to produce sparser networks. 
+By extending this exploration towards a method for obtaining provably sparsest networks, 
+our work relates more broadly to a rich stream of work on training to global optimality. 
+That line of work is often focused on classic machine learning models or quantized neural networks (see Section~\ref{sec:global}), 
+differing from our approach in two ways: 
+(1) we focus on directly minimizing the number of parameters instead of training to a global optimum of a conventional loss function, such as in optimal classification; and 
+(2) we focus on neural networks with a single hidden layer to circumvent the need to formulate training as a nonlinear optimization model instead of resorting to binarized networks or quantized coefficients. 
+Moreover, our approach to formulate this problem builds on existing work on optimization over trained neural networks (see Section~\ref{sec:cl}) and is an alternative to approaching sparsity with mathematical optimization during training instead of at postprocessing (see Section~\ref{sec:np}).
+
+As a byproduct of working with much sparser neural networks, 
+for certain tasks this may allow them to be sufficiently small by design for their inference mechanisms to be easily understood---a desirable trait often known as \emph{interpretability}~\cite{doshivelez2017rigorous,lipton2018mythos,rudin2019stop}.
+
+
+
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%% CHAPTER 2 %%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Related Work}\label{sec:related}
+
+We treat this section as an endnote: 
+each subsection has been previously mentioned in the introduction   
+and provides more detail about the literature on that specific topic. 
+
+\subsection{On Training with More Parameters}\label{sec:parameters}
+
+In terms of convergence, 
+training with larger networks is generally easier  
+because their loss function is smoother~\cite{li2018landscape,ruoyu2020landscape} and the neurons composing each layer are less likely to be all inactive at once with the data~\cite{riera2022jumpstart}. 
+Hence, 
+it is not surprising that we may get away with removing half or more of low-magnitude parameters at a postprocessing step known as \emph{network pruning}~\cite{blalock2020state}: 
+the loss landscape favors even faster convergence at retraining~\cite{jin2022generalization}; 
+may lead to a predictive performance that is similar or even better~\cite{hoefler2021sparsity} and more balanced ~\cite{good2022recall} than before---depending on task difficulty~\cite{liebenwein2021lost}; 
+and may not significantly limit the family of functions that can be represented by the network~\cite{cai2023pruning}. 
+
+\subsection{Memorization in Neural Networks}\label{sec:memorization} 
+
+With deep neural networks rising to the state-of-the-art in machine learning~\cite{lecun2015deep},  
+we have paradoxically seen that models can be trained to memorize arbitrary labels in practice~\cite{zhang2017understanding} and that sufficient conditions for memorization can be theoretically  proven~\cite{bubeck2020network}. 
+However, 
+memorization can be necessary when some examples correspond to legitimate but infrequent subpopulations~\cite{feldman2020learning}. 
+While the possibility of noise in the data is a reason for memorization to hurt generalization, 
+empirical results suggest that shared patterns are learned before noise and atypical examples~\cite{arpit2017closer}, and that 
+it is possible to induce \emph{benign} memorization in neural networks: memorization that concentrates on the final layers while the initial layers learn shared patterns~\cite{anagnostidis2023curious}. 
+Those findings are complemented by studies of the implicit biases of gradient descent, showing that it learns progressively more complex functions over the course of training~\cite{nakkiran2019sgd} while favoring particular types of solutions, such as those yielding max-margin or low-complexity models~\cite{vardi2023implicit}. 
+In line with the latter,  
+memorization of the training set may precede generalization during training~\cite{power2022grokking}, 
+a phenomenon known as \emph{grokking}. 
+
+\subsection{Minimum Sparsity in Neural Networks}\label{sec:julia_rob}
+
+%who showed that the sparsest neural network are the global optima of a nonlinear yet differentiable objective function subject to perfect fit. 
+%By using such an objective as a regularizer in an approach based on gradient descent, 
+%they have obtained significantly spare networks---but understandably not provably the sparsest ones. 
+
+Nakhleh and Nowak~\cite{nakhleh2025global} have shown that, for single-hidden-layer ReLU networks and subject to a perfect fit, the sparsest neural networks are global optima of a nonconvex but yet almost-everywhere differentiable training objective function. 
+That function consists of the sum of $\ell^p$ path quasinorms, 
+provided that $p$ is sufficiently small. 
+Their result is restricted to single-hidden-layer networks because sparsifying paths and weights are equivalent in such a setting. 
+What makes it particularly useful is that it breaks away from directly using the $\ell^0$ pseudo-norm, which is not differentiable and thus not convenient for gradient descent. 
+They also provided an implementation based on combining a conventional loss function with regularization through $\ell^p$ path quasinorms, 
+which produces sparser networks. 
+Moving away from the original problem to the unconstrained version is practical because it allows the use of gradient descent for training. However, a solution obtained with gradient descent is understandably not always global optimum with respect to the loss function---and neither with respect to the regularization term.
+
+\subsection{Optimal Training in Machine Learning}\label{sec:global}
+
+There has been considerable work in the past decade on 
+training models to optimality in the underparameterized regime of classic machine learning. 
+This line of work spans classification trees~\cite{bertsimas2007crio,bertsimas2017oct,verwer2017trees,verhaeghe2020trees,gunluk2021trees,carrizosa2021survey,demirovic2022murtree,alston2022trees,aghaei2025trees}, decision diagrams~\cite{hu2022diagrams,florio2023diagrams}, 
+decision rules~\cite{dash2018rules,lawless2023rules}, 
+Hopfield networks~\cite{rosenhahn2022hopfield}, 
+and also neural networks. 
+In neural networks, most of the work has been concentrated on cases that are more amenable to discrete optimization, 
+such as  binarized networks~\cite{toroicarte2019training,kurtz2021binarized,patil2022mixedinteger,aspman2023training}  
+and quantized ReLU networks with integer-valued~\cite{thorbjarnarson2023optimal,bernardelli2025multiobjective} or discretized coefficients~\cite{patil2022mixedinteger}; 
+with one exception being a more sophisticated training scheme based on column generation~\cite{bienstock2023principled}. 
+
+\subsection{Constraint Learning}\label{sec:cl}
+
+Mixed-Integer Linear Programming~(MILP) has been used to formulate trained neural networks using Rectified Linear Unit~(ReLU) activations~\cite{fischetti2018deep,anderson2020strong,tsay2021partition,huchette2026polyhedral}. 
+In a sense, such formulations correspond to simulating neural network inference within a mathematical optimization model. 
+That allows us to represent the inputs and outputs of such neural networks as decision variables, 
+which has inspired the use of neural networks as surrogates when solving optimization problems---an approach currently known as \emph{constraint learning}~\cite{grimstad2019relu,fajemisin2024constraint,fang2026constraint}. 
+In contrast, formulating the training of a neural network in a constrained setting (mentioned in Section~\ref{sec:global}) can be comparatively more difficult because network parameters are decision variables instead of coefficients of the optimization model and that leads to nonlinear terms, which have been previously avoided by quantization. 
+%
+Moreover, we note that  embedding sparser networks is preferable in constraint learning because sparser MILP models are generally solved faster~\cite{say2017nonlinear,kody2022modeling,cacciola2024structured,pham2026optimization,lastrucci2027pruning,fang2026constraint}.
+
+\subsection{Mathematical Optimization in Network Pruning}\label{sec:np}
+
+Sparsity of neural networks is often approached as a postprocessing step known as network pruning~\cite{blalock2020state,hoefler2021sparsity}
+(mentioned in Section~\ref{sec:parameters}), 
+which has also been formulated with mathematical optimization by means of proxy objective functions~\cite{aghasi2017nettrim,serra2020lossless,serra2021scaling,yu2022combinatorial,benbaki2023fast,cacciola2023deep}. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%% CHAPTER 3 %%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Problem Definition}
+
+We study single-hidden-layer feedforward ReLU networks with scalar outputs, seeking to minimize the number of nonzero weight paths while fitting the training data exactly.  
+
+\subsection{Single-Hidden-Layer Neural Network}
+
+Consider a neural network with $d$ inputs, $K$ hidden neurons, and one output, expressing the function
+\begin{equation}
+  f_\theta(\mathbf{\tilde{x}})=\sum_{k=1}^K v_k\ReLU(\mathbf{\tilde{w}}_k^\top\mathbf{\tilde{x}}+b_k),
+  \qquad \ReLU(a)=\max\{0,a\}.
+  \label{eq:network}
+\end{equation}
+\noindent
+The parameter vector $\theta= [\mathbf{\tilde{w}}, \mathbf{v}, \mathbf{b}]$ collects all input weights $w_{ik}$, output weights $v_k$, and biases $b_k$.  The training data $(\mathbf{\tilde{x}}^n,y^n)$, $n=1,\ldots,N$, are fixed, and we require $f_\theta(\mathbf{\tilde{x}}^n)=y^n$.  
+For notational convenience, we let $\mathbf{w}_k := (b_k, \mathbf{\tilde{w}}_k) \in \mathbb{R}^{1+d}$ denote the incoming weights and bias of neuron $k$ and $\mathbf{x}^n := (1, \mathbf{\tilde{x}}^n)$ denote the augmented input sample.  Our notation is that $w_{0,k}=b_k$ and $x_{0}^n=1$. Figure~\ref{fig:architecture} gives a depiction of the network representation of~\eqref{eq:network}.  To ensure that the network can fit the data exactly, we can take $K \ge N$, and we assume that the input samples are distinct~\cite{bubeck2020network}.
+
+
+\begin{figure}
+\centering
+\resizebox{\textwidth}{!}{\input{architecture2.tex}}
+\Description{Blue input nodes connect through gray weighted arrows to peach hidden nodes with red bias labels. The hidden nodes connect to a single blue output node. Red labels identify input and output weights; braces identify the input sample and its scalar output.}
+\caption{Single-hidden-layer feedforward ReLU network with $d$ inputs, $K$ hidden neurons, and a scalar output.} \label{fig:architecture}
+\end{figure}
+
+Following~\cite{nakhleh2025global}, we define the sparsity of a network as the total number of nonzero weight paths from the inputs to the output.
+Given $N$ training samples $\{(\mathbf{\tilde{x}}^n, y^n)\}_{n=1}^{N}$ with $\mathbf{\tilde{x}}^n \in \mathbb{R}^d$
+and $y^n \in \mathbb{R}$, we seek parameters $\theta$ that fit the data exactly while minimizing the total number of nonzero weight paths:
+\begin{subequations}
+\label{eq:problem}
+\begin{align}
+  \min_{\boldsymbol{\theta}} \quad
+  %& \sum_{k=1}^{K} \| v_k \boldsymbol{w}_k \|_0 \label{eq:obj} \\
+  & \sum_{k=1}^K \left| \left\{ i \in \{0,\ldots,d\} : v_k w_{ik} \neq 0 \right\} \right| \label{eq:obj} \\
+  \text{s.t.} \quad
+  & f_\theta(\mathbf{\tilde{x}}^n) = y^n \qquad \forall\,n=1,\ldots,N. \label{eq:fit}
+\end{align}
+\end{subequations}
+
+
+
+\subsection{Mixed-Integer Nonlinear Programming}
+
+The most natural way to directly formulate problem~\ref{eq:problem} is a mixed-integer nonlinear program (MINLP) that encodes ReLU activations with binary variables as proposed by ~\cite{fischetti2018deep}.
+In this formulation, in addition to the real-valued decision variables $w_{ik}$ and $v_k$ we introduce the following decision variables:
+\begin{itemize}
+\item $p_k^n, q_k^n \geq 0 \ \forall k \in [K], n \in [N]$, to represent the positive and negative parts neuron $k$'s activation on input sample $n$; 
+% \item $u_{ik} \ \forall i \in [d+1], k \in [K]$, to represent the value of the weight path from coordinate $i$ through neuron $k$; 
+\item $z_k^n \in \{0,1\} \ \forall k \in [K], n \in [N]$, to indicate whether neuron $k$ is active for input sample $n$; and 
+\item $t_{ik} \in \{0,1\} \ \forall i\in [d + 1], k\in[K]$, to indicate whether the value of the weight path from coordinate $i$ through neuron $k$ ($w_{ik} v_k$) is nonzero. 
+\end{itemize}
+
+
+A set has a mixed-binary linear formulation only if it can be expressed
+as a finite union of polyhedra with a common recession cone
+(see~\cite[Proposition~11.2]{vielma2015formulation}). 
+The unrestricted ReLU graph fails this condition, so we bound each neuron's pre-activation through
+finite bounds on its incoming weights and bias. Finite bounds on $w_{ik}$
+and $v_k$ can be derived in several ways.  In the appendix, we prove the following lemma.
+
+\begin{lemma}[Finite bounds for exact interpolation]
+\label{lem:finite-weight-bounds}
+Let $d\ge1$, $N\ge2$, and $K\ge N$. Suppose the observations satisfy
+\[
+  \mathbf{\tilde{x}}^n\in[-R,R]^d,\qquad |y^n|\le L,\qquad
+  \|\mathbf{\tilde{x}}^n-\mathbf{\tilde{x}}^{n'}\|_\infty\ge\Delta
+  \quad(n\ne n'),
+\]
+where $R>0$, $L\ge0$, and $0<\Delta\le2R$. Define
+$B=4LN(N-1)/\Delta$. There exists a network of the
+form~\eqref{eq:network} interpolating all observations with
+\begin{equation}
+  \begin{aligned}
+    |w_{ik}|&\le B &&(i\in[d],\ k\in[K]),\\
+    |w_{0k}|&\le dRB &&(k\in[K]),\\
+    v_k&\in\{-1,+1\} &&(k\in[K]).
+  \end{aligned}
+  \label{eq:weight-bounds}
+\end{equation}
+\end{lemma}
+We can use the weight bounds to derive a bound $M_k^n$ on node $k$'s pre-activation for sample $n$:
+% \[
+% \begin{aligned}
+%   \left|\sum_{i=0}^{d}x_i^n w_{ik}\right|
+%   &\le |w_{0k}|+\sum_{i=1}^{d}|\tilde{x}_i^n|\,|w_{ik}|\\
+%   &\le B\left(dR+\|\mathbf{\tilde{x}}^n\|_1\right)
+%   =:M_k^n\le2dRB.
+% \end{aligned}
+% \]
+\[
+  \left|\sum_{i=0}^{d}x_i^n w_{ik}\right|
+  \le |w_{0k}|+\sum_{i=1}^{d}|\tilde{x}_i^n|\,|w_{ik}|
+  \le B\left(dR+\|\mathbf{\tilde{x}}^n\|_1\right)
+  \le2dRB.
+\]
+{\bf (We defer the derivation of the bounds used in our experiments to
+Section~\ref{sec:experiments}.)}
+
+With these definitions, we can write a MINLP formulation to minimize the network's path-sparsity.  For notational convenience in our formulation, the set $\mathcal{B}$ gathers the bounds and (binary) domains of our decision variables, so $(w,v,p,q,z,t) \in \mathcal{B}$ means that $|w_{ik}| \leq \overline{w}_{ik}$, $|v_k| \leq \overline{v}_k$, $p_k^n, q_k^n \ge 0$, $z_k^n, t_{ik} \in \{0,1\}$ for all $i\in \{0,\ldots,d\}$, $k\in[K]$, and $n\in[N]$.  
+
+\begin{subequations}
+\label{eq:minlp1}
+\begin{align}
+  \min_{\textcolor{red}{w,v,p,q,z,t} \in \mathcal{B}}  \quad
+    & \sum_{i=1}^{d+1}\sum_{k=1}^{K} \textcolor{red}{t_{ik}}
+      \label{eq:minlp1-obj} \tag{MINLP}\\[4pt]
+  \text{s.t.} \quad
+    & \sum_{i=1}^{d+1} \textcolor{black}{x_i^n} \textcolor{red}{w_{ik}} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
+      && \forall\,n\in[N],k\in[K] \label{eq:minlp1-split} \\
+    % & \textcolor{red}{p_k^n} ,\textcolor{red}{q_k^n} \ge 0, \quad \textcolor{red}{z_k^n} \in \{0,1\}
+    %   && \forall\,n\in[N],k\in[K]\\
+    & \textcolor{red}{p_k^n} \le M_k^n \textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M_k^n(1 - \textcolor{red}{z_k^n})
+      && \forall\,n\in[N],k\in[K] \label{eq:minlp1-bigM} \\
+    & \sum_{k=1}^{K} \textcolor{red}{p_k^n}\,\textcolor{red}{v_k} = \textcolor{black}{y^n}
+      && \forall\,n\in [N] \label{eq:minlp1-fit} \\
+    % & \textcolor{red}{u_{ik}}=\textcolor{red}{w_{ik}}\textcolor{red}{v_k}
+    %   && \forall \,i\in[d{+}1],k\in[K] \label{eq:minlp1-u}\\
+    & -\overline{w}_{ik}\overline{v}_k\,\textcolor{red}{t_{ik}} \le \textcolor{red}{w_{ik}}\textcolor{red}{v_k} \le \overline{w}_{ik} \overline{v}_k \textcolor{red}{t_{ik}} %\quad \textcolor{red}{t_{ik}} \in \{0,1\}
+      && \forall \,i\in[d{+}1],k\in[K]. \label{eq:minlp1-ind}
+    % & -\overline{W}_i \le \textcolor{red}{w_{ik}} \le \overline{W}_i
+    %   && \forall \,i\in[d{+}1],k\in[K] \\
+    % & -\overline{v} \le \textcolor{red}{v_k} \le \overline{v}
+    %   && \forall \,k\in[K]
+\end{align}
+\end{subequations}
+
+Equations~\ref{eq:minlp1-split} split the pre-activation of neuron $k$ for input $n$ into positive and negative parts, and inequalities~\eqref{eq:minlp1-bigM} ensure that at most one of the two parts is positive.   Equations~\eqref{eq:minlp1-fit} force the network output to exact match the sampled output for for each sample $n$.  Finally, inequalities~\eqref{eq:minlp1-ind} ensure that the binary variable $t_{ik} = 1$ when the path weight $w_{ik} v_k$ is not zero.  Minimizing the sum of the $t_{ik}$ variables then minimizes the total number of non-zero path-weights required for out network to exactly interpolate the input data samples. 
+
+
+% writes the output as the linear combination of the activated 
+% To avoid confusion in the formulation, we use \textcolor{red}{red} for decision variables. 
+
+
+% \subsubsection{Objective Function}
+% $\sum_{i=1}^{d+1}\sum_{k=1}^{K} {t_{ik}}$
+
+% The binary variable $t_{ik}$, for $i \in [d+1]$ and $k \in [K]$, flags a nonzero weight path from input feature $i$ through neuron $k$ to the output $y$; for $i=d+1$, it flags a nonzero bias path of neuron $k$.
+
+% \subsubsection{Constraints}
+
+% \begin{enumerate}[label=(\alph*), leftmargin=2.5em]
+%     \item \textbf{Pre-activation:}
+%       $\sum_{i=1}^{d+1} w_{ik}\,\tilde{x}_i^n = p_k^n - q_k^n$ \par
+%       The left-hand side is the inner product of the (augmented) input data and the input weights of neuron $k$, where
+%       $\tilde{x}^n = (x_1^n, \ldots, x_d^n, 1)^\top \in \mathbb{R}^{d+1}$.
+%     \item \textbf{ReLU Activation:}
+%       $p_k^n,\, q_k^n \ge 0,
+%       \quad z_k^n \in \{0,1\},
+%       \quad p_k^n \le M_n z_k^n,
+%       \quad q_k^n \le M_n (1 - z_k^n)$ \par
+%       This encoding follows Fischetti and Jo~\cite{fischetti2018deep}.
+%       If the pre-activation value is positive, the neuron is active ($z_k^n=1$), so $p_k^n \ge 0$ and $q_k^n=0$. If the pre-activation value is negative, the neuron is inactive ($z_k^n=0$), so $p_k^n = 0$ and $q_k^n \ge 0$.
+%       The sample-wise big-M constant is set to the largest attainable pre-activation magnitude, which depends on the sample and the weight bounds: $M_n=\overline{w}\sum_{i=1}^{d}|x_i^n| + \overline{b}$.
+%     \item \textbf{Data Fitting:}
+%       $\sum_{k=1}^{K} p_k^n\, v_k = y^n$ \par
+%       We require the network to fit the data exactly, i.e., $f_\theta(x^n) = y^n$:
+%       the inner product of the activated outputs of the neurons and the corresponding output weights must equal the label $y^n$.
+%     \item \textbf{Nonzero Indicator:}
+%       $u_{ik} = w_{ik}\, v_k,
+%       \quad -\overline{W}_i \overline{v}\, t_{ik} \le u_{ik} \le \overline{W}_i \overline{v}\, t_{ik},
+%       \quad t_{ik} \in \{0,1\}$ \par
+%       The variable $u_{ik}$ captures the value of the weight path, and the binary variable $t_{ik}$ indicates whether $u_{ik}$ is nonzero.
+%     \item \textbf{Bounds on Weights:}
+%       $-\overline{W}_i \le w_{ik} \le \overline{W}_i,
+%       \quad -\overline{v} \le v_k \le \overline{v}$ \par
+%       These bounds define the parameter box used in the formulation; the bounds
+%       used in our experiments are discussed in Section~\ref{sec:experiments}.
+% \end{enumerate}
+
+
+
+% \subsubsection{<Formulation 1> MINLP-1: Baseline (Fischetti \& Jo)}
+% \begin{subequations}
+% \label{eq:minlp1}
+% \begin{align}
+%   \min_{\textcolor{red}{W,v,p,q,z,u,t}} \quad
+%     & \sum_{i=1}^{d+1}\sum_{k=1}^{K} \textcolor{red}{t_{ik}}
+%       \label{eq:minlp1-obj} \\[4pt]
+%   \text{s.t.} \quad
+%     & \sum_{i=1}^{d+1} \textcolor{red}{w_{ik}}\,\textcolor{blue}{\tilde{x}_i^n} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
+%       && \forall\,n\in[N],k\in[K] \label{eq:minlp1-split} \\
+%     & \textcolor{red}{p_k^n} ,\textcolor{red}{q_k^n} \ge 0, \quad \textcolor{red}{z_k^n} \in \{0,1\}
+%       && \forall\,n\in[N],k\in[K]\\
+%     & \textcolor{red}{p_k^n} \le M_n \textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M_n(1 - \textcolor{red}{z_k^n})
+%       && \forall\,n\in[N],k\in[K] \label{eq:minlp1-bigM} \\
+%     & \sum_{k=1}^{K} \textcolor{red}{p_k^n}\,\textcolor{red}{v_k} = \textcolor{blue}{y^n}
+%       && \forall\,n\in [N] \label{eq:minlp1-fit} \\
+%     & \textcolor{red}{u_{ik}}=\textcolor{red}{w_{ik}}\textcolor{red}{v_k}
+%       && \forall \,i\in[d{+}1],k\in[K] \label{eq:minlp1-u}\\
+%     & -\overline{W}_i\overline{v}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{u_{ik}} \le \overline{W}_i\overline{v}\,\textcolor{red}{t_{ik}}, \quad \textcolor{red}{t_{ik}} \in \{0,1\}
+%       && \forall \,i\in[d{+}1],k\in[K] \label{eq:minlp1-ind}\\
+%     & -\overline{W}_i \le \textcolor{red}{w_{ik}} \le \overline{W}_i
+%       && \forall \,i\in[d{+}1],k\in[K] \\
+%     & -\overline{v} \le \textcolor{red}{v_k} \le \overline{v}
+%       && \forall \,k\in[K]
+% \end{align}
+% \end{subequations}
+
+% MINLP-1 requires a single solve with $K(3N+3d+4)$ decision variables ($K(2N+2d+3)$ continuous and $K(N+d+1)$ binary)
+% and $K(6N+6d+4)+2N$ constraints, of which $N+(d+1)K$ are bilinear equalities.
+
+The data-fitting constraint~\eqref{eq:minlp1-fit} and the path-weight product~\eqref{eq:minlp1-ind} are bilinear functions of our decision variables, so~\eqref{eq:minlp1} is a nonconvex Mixed-Integer Nonlinear Program (MINLP).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%% CHAPTER 4 %%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{MILP Reformulations}
+\label{sec:milp-reformulations}
+
+The mixed-integer nonlinear program~\eqref{eq:minlp1} is computationally challenging to solve to global optimality for a number of reasons.  In this section, we propose formulations and approaches based on solving mixed-integer linear programs. 
+
+
+
+% We derive a MILP reformulation of~\eqref{eq:minlp1} with
+% $\overline{v}_k=1$ for every $k\in[K]$. We first show that restricting
+% the output weights to signs preserves the optimal value within the chosen
+% parameter box, then linearize the remaining products. We also consider
+% enumerating the output-sign patterns and exploiting neuron permutations.
+
+% \begin{figure}
+% \centering
+% \includegraphics[width=\textwidth]{flowchart.png}
+% \Description{In LaTeX you may insert your alternative texts into your manuscript using the \verb|\Description| command in a \verb|figure| environment}
+% \caption{Overview of the reformulations: the five MIP formulations organized along two axes---linearization and symmetry breaking.} \label{fig:flowchart}
+% \end{figure}
+
+% \textbf{Changwon: I'll update the flowchart...}
+
+\subsection{MILP-1}
+Our first reformulation technique relies on an output-weight normalization to write the bilinear products from formulation~\eqref{eq:minlp1} as the product of a bounded continuous variable and a binary variable.
+
+% The bilinear expressions in~\eqref{eq:minlp1-fit} and~\eqref{eq:minlp1-ind} are
+
+% \[
+%   \sum_{k=1}^{K} \textcolor{red}{p_k^n}\,\textcolor{red}{v_k},
+%   \qquad
+%   \textcolor{red}{w_{ik}}\,\textcolor{red}{v_k}.
+% \]
+% We first restrict the output weights to two values without changing the
+% optimal value, then obtain a linear formulation using binary variables
+% or fixed output-sign patterns.
+
+Lemma~\ref{lem:finite-weight-bounds} constructs an exact interpolant with output weights $v_k \in \{-1,+1\}$. Thus there are finite incoming-weight bounds for which taking $\overline{v}_k=1$ preserves interpolation feasibility. The following simple lemma, proved in the appendix, shows that normalization also preserves path sparsity for every feasible solution of this bounded model.
+
+\begin{lemma}[Output-Weight Normalization]
+\label{lem:output-normalization}
+Suppose $\overline{v}_k=1$ for every $k\in[K]$. Every feasible solution
+$(w,v,p,q,z,t)$ of~\eqref{eq:minlp1} has a feasible counterpart
+$(\widehat w,\widehat v,\widehat p,\widehat q,z,t)$ representing the
+same function, with
+\[
+  \widehat v_k\in\{-1,+1\},\qquad
+  |\widehat w_{ik}|\le|w_{ik}|,\qquad
+  \widehat v_k\widehat w_{ik}=v_kw_{ik}
+  \quad(i\in[d+1],\ k\in[K]).
+\]
+In particular, the transformation preserves the number of nonzero paths
+and the objective value.
+\end{lemma}
+
+For notational convenience, we henceforth use $w,v,p,q$ for the normalized variables.  
+Lemma~\ref{lem:output-normalization} maps every original feasible solution to a feasible solution satisfying $v_k \in \{-1,1\} \forall k \in [K]$ with the same objective value.  Thus, we have the following corollary.
+\begin{corollary}
+\label{cor:output-signs}
+When $\overline{v}_k=1$ for all $k\in[K]$, adding
+$v_k\in\{-1,+1\}$ to~\eqref{eq:minlp1} does not change its optimal
+objective value.
+\end{corollary}
+% \begin{proof}
+% The restricted feasible set is a subset of the original one, and
+% Lemma~\ref{lem:output-normalization} maps every original feasible solution
+% to a restricted one with the same objective value.\qed
+% \end{proof}
+
+% Because $|v_k|\le1$, normalization does not increase the magnitudes of
+% incoming weights or activations. Starting instead with
+% $|v_k|\le\overline{v}_k$, the same transformation gives the bounds
+% $|\widehat w_{ik}|\le\overline{v}_k\overline{w}_{ik}$ and
+% $\widehat p_k^n,\widehat q_k^n\le\overline{v}_kM_k^n$; these can exceed
+% the original bounds when $\overline{v}_k>1$.
+
+Corollary~\ref{cor:output-signs} allows us to directly linearize one of the two bilinear product expressions in the MINLP~\eqref{eq:minlp1}.  Specifically, the path-indicator constraints~\eqref{eq:minlp1-ind} reduce to
+\[
+  -\overline{w}_{ik}t_{ik}\le w_{ik}\le\overline{w}_{ik}t_{ik}
+  \qquad i\in[d+1],\ k\in[K].
+\]
+The data-fitting equations~\eqref{eq:minlp1-fit} still contain the bilinear products $p_k^nv_k$, which can be linearized using a standard reformulation technique. 
+
+We write $v_k = 2v'_k - 1$ with $v'_k \in \{0,1\}$, introduce auxiliary variables $r_k^n = v'_k \, p_k^n$, and linearize this bilinear term exactly via McCormick envelopes, which converts the MINLP into a pure MILP.
+
+{\bf Jeff left off here}.
+
+\subsubsection{MILP-1: McCormick}
+
+\begin{subequations}
+\label{eq:milp1}
+\begin{align}
+  \min_{\textcolor{red}{w,v',p,q,z,r,t}} \quad
+    & \sum_{i=1}^{d+1}\sum_{k=1}^{K} \textcolor{red}{t_{ik}}
+      \label{eq:milp1-obj} \\[4pt]
+  \text{s.t.} \quad
+    & \sum_{i=1}^{d+1} \textcolor{red}{w_{ik}}\,\textcolor{black}{x_i^n} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
+      && \forall\,n\in[N],k\in[K] \label{eq:milp1-split} \\
+    & \textcolor{red}{p_k^n} ,\textcolor{red}{q_k^n} \ge 0, \quad \textcolor{red}{z_k^n} \in \{0,1\}
+      && \forall\,n\in[N],k\in[K]\\
+    & \textcolor{red}{p_k^n} \le M_k^n \textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M_k^n(1 - \textcolor{red}{z_k^n})
+      && \forall\,n\in[N],k\in[K] \label{eq:milp1-bigM} \\
+    & \sum_{k=1}^{K}\bigl(2\textcolor{red}{r_k^n} - \textcolor{red}{p_k^n}\bigr) = \textcolor{black}{y^n}
+      && \forall\,n\in [N] \label{eq:milp1-fit} \\
+    & -\overline{w}_{ik}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{w_{ik}} \le \overline{w}_{ik}\,\textcolor{red}{t_{ik}}, \quad \textcolor{red}{t_{ik}} \in \{0,1\}
+      && \forall\,i\in[d{+}1],k\in[K] \label{eq:milp1-ind}\\
+    & \text{McCormick constraints} \notag \\*
+    & 0\le \textcolor{red}{r_k^n} \le M_k^n\textcolor{red}{v_k'}, \quad \textcolor{red}{v_k'} \in \{0,1\}
+      && \forall\,n\in[N],k\in[K]\\
+    & \textcolor{red}{p_k^n} - M_k^n(1-\textcolor{red}{v_k'})\le \textcolor{red}{r_k^n} \le \textcolor{red}{p_k^n}
+      && \forall\,n\in[N],k\in[K] \label{eq:milp1-mc}
+\end{align}
+\end{subequations}
+
+\subsection{Symmetry Handling}
+
+For the permutation arguments in this subsection, we assume that the
+bounds are shared across neurons: $\overline{w}_{ik}=\overline{w}_i$
+and $M_k^n=M^n$ for every $k\in[K]$. The bounds in
+Lemma~\ref{lem:finite-weight-bounds} have this property.
+
+\subsubsection{Output-Weight Pattern Enumeration}
+By Corollary~\ref{cor:output-signs}, we can replace $[-1,1]^K$ by
+$\{-1,+1\}^K$ without changing the optimum of the bounded model.
+The latter set has $2^K$ output-sign vectors.
+Because the hidden neurons play interchangeable roles in the network, permuting them yields many equivalent solutions with the same weights and biases in different positions, and these permutations leave the set of weight paths unchanged.
+Hence every optimal solution has an equivalent one whose output weights follow a canonical sign pattern, in which all the $-1$ entries precede the $+1$ entries.
+There are $K+1$ canonical patterns, indexed by the number of $-1$
+entries. In the following $K-1$-pattern formulations we assume that
+the labels include both positive and negative values, allowing the two
+boundary patterns to be excluded as justified below. Otherwise, the
+boundary patterns must be retained unless separately ruled out.
+
+For each $k' \in \{1,\ldots,K-1\}$, define the canonical sign pattern
+\begin{equation}
+  \mathbf{v}^{(k')} = (\underbrace{-1,\ldots,-1}_{k'},\;
+              \underbrace{+1,\ldots,+1}_{K-k'})
+  \label{eq:canonical}
+\end{equation}
+and fix $\mathbf{v} = \mathbf{v}^{(k')}$.
+\begingroup
+\setlength{\emergencystretch}{1em}
+The two boundary patterns $\mathbf{v}^{(0)} = (+1,\ldots,+1)$ and $\mathbf{v}^{(K)} = (-1,\ldots,-1)$
+can be excluded whenever the labels take both signs: with all $v_k = +1$, the data-fitting constraint reduces to
+$\sum_k p_k^n = y^n$, which requires $y^n \ge 0$ for every sample (since $p_k^n \ge 0$);
+likewise, all $v_k = -1$ requires $y^n \le 0$ for every sample.
+\par\endgroup
+
+By fixing $\mathbf{v} = \mathbf{v}^{(k')}$ for each $k' \in \{1,\ldots,K-1\}$ in turn, the normalized model decomposes into $K-1$ MILPs: $\mathbf{v}$ is no longer a decision variable, and the bilinear constraints involving $v_k$ become the linear constraints $\sum_{k=1}^{K} \textcolor{red}{p_k^n}\,v_k^{(k')} = \textcolor{black}{y^n}$.
+With $\mathbf{v}$ fixed and nonzero, a weight path is nonzero if and
+only if the corresponding augmented incoming weight $w_{ik}$ is nonzero.
+
+Each of the resulting $K-1$ MILPs, one for each $k' \in \{1,\ldots,K-1\}$, has the formulation given below.
+
+Depending on the computing environment, we can either solve the $K-1$ subproblems in parallel or solve them sequentially, starting from $k'$ close to $\frac{K}{2}$ (the most balanced sign split) and moving outward, so as to find a good feasible solution early. The best objective value found so far can then serve as a cutoff to prune subsequent subproblems, which lets us reach an optimal solution of the bounded problem. The overall MILP-2 optimal value is therefore $\min_{k' \in \{1,\ldots,K-1\}} \mathrm{OPT}(k')$, where $\mathrm{OPT}(k')$
+denotes the optimal value of the subproblem corresponding to $\mathbf{v}^{(k')}$.
+
+The enumeration above covers all $K-1$ canonical output-weight patterns $\mathbf{v}^{(k')}$, $k' \in \{1,\ldots,K-1\}$.
+However, symmetry arises not only from the ordering of the output-weight values but also from permutations among neurons that share the same output weight ($-1$ or $+1$).
+For example, $\mathbf{v}^{(k')}$ has $k'$ entries equal to $-1$ and $K-k'$ entries equal to $+1$.
+There are $k'!$ permutations of the $k'$ neurons with $v_k=-1$ and $(K-k')!$ permutations of the $K-k'$ neurons with $v_k=+1$, for a total of $k'!\,(K-k')!$ equivalent orderings.
+We aim to eliminate this redundancy by imposing an order on the neurons within each group based on their index.
+
+\subsubsection{Lexicographic Ordering}
+To handle this permutation symmetry, we introduce a lexicographic score $L_k$ for each hidden neuron as a new decision variable:
+
+\begin{equation}
+    \textcolor{red}{L_k} = \sum_{i=1}^{d} 2^{i-1}\,\textcolor{red}{t_{ik}},\quad \textcolor{red}{L_k} \in \{0,1, \ldots,2^d-1\}.
+\end{equation}
+
+\noindent
+$L_k$ is an integer variable that encodes the pattern of nonzero input weights of neuron $k$.
+
+\[
+L_m \le L_n \Leftrightarrow
+\text{If $t_{im}=1$, then there exists $j\in \{i,i+1,\ldots,d\}$ such that $t_{jm}=1$}
+\]
+
+\subsubsection{Thiago's Trick: name this ???}
+A neuron $k$ can be active on a sample only if at least one of its incoming weights (including the bias) is nonzero:
+\[
+\textcolor{red}{z_k^n} \le \sum_{i=1}^{d+1} \textcolor{red}{t_{ik}} \qquad \forall\,n\in[N],k\in[K].
+\]
+
+\subsubsection{(Intermediate) MILP-2: $(K-1)$-Pattern Enumeration}
+\begin{subequations}
+\label{eq:milp2}
+\begin{align}
+  \min_{\textcolor{red}{w,p,q,z,t}} \quad
+    & \sum_{i=1}^{d+1}\sum_{k=1}^{K} \textcolor{red}{t_{ik}}
+      \label{eq:milp2-obj} \\[4pt]
+  \text{s.t.} \quad
+    & \sum_{i=1}^{d+1} \textcolor{red}{w_{ik}}\,\textcolor{black}{x_i^n} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
+      && \forall\,n\in[N],k\in[K] \label{eq:milp2-split} \\
+    & \textcolor{red}{p_k^n},\,\textcolor{red}{q_k^n} \ge 0,\quad \textcolor{red}{z_k^n} \in \{0,1\}
+      && \forall\,n\in[N],k\in[K] \\
+    & \textcolor{red}{p_k^n} \le M_k^n\textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M_k^n(1-\textcolor{red}{z_k^n})
+      && \forall\,n\in[N],k\in[K] \label{eq:milp2-bigM} \\
+    & \sum_{k=1}^{K} \textcolor{red}{p_k^n}\,v_k^{(k')} = \textcolor{black}{y^n}
+      && \forall\,n\in[N] \label{eq:milp2-fit} \\
+    & -\overline{w}_{ik}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{w_{ik}} \le \overline{w}_{ik}\,\textcolor{red}{t_{ik}},\quad \textcolor{red}{t_{ik}} \in \{0,1\}
+      && \forall\,i\in[d{+}1],k\in[K] \label{eq:milp2-ind}\\
+    & -\overline{w}_{ik} \le \textcolor{red}{w_{ik}} \le \overline{w}_{ik}
+      && \forall \,i\in[d{+}1],k\in[K]
+\end{align}
+\end{subequations}
+
+\subsubsection{(Intermediate) MILP-3: Lexicographic Ordering}
+\begin{subequations}
+\label{eq:milp3}
+\begin{align}
+  \min_{\textcolor{red}{w,p,q,z,t,L}} \quad
+    & \sum_{i=1}^{d+1}\sum_{k=1}^{K} \textcolor{red}{t_{ik}}
+      \label{eq:milp3-obj} \\[4pt]
+  \text{s.t.} \quad
+    & \sum_{i=1}^{d+1} \textcolor{red}{w_{ik}}\,\textcolor{black}{x_i^n} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
+      && \forall\,n\in[N],k\in[K] \label{eq:milp3-split} \\
+    & \textcolor{red}{p_k^n},\,\textcolor{red}{q_k^n} \ge 0,\quad \textcolor{red}{z_k^n} \in \{0,1\}
+      && \forall\,n\in[N],k\in[K] \\
+    & \textcolor{red}{p_k^n} \le M_k^n\textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M_k^n(1-\textcolor{red}{z_k^n})
+      && \forall\,n\in[N],k\in[K] \label{eq:milp3-bigM} \\
+    & \sum_{k=1}^{K} v_k^{(k')}\,\textcolor{red}{p_k^n} = \textcolor{black}{y^n}
+      && \forall\,n\in[N] \label{eq:milp3-fit} \\
+    & -\overline{w}_{ik}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{w_{ik}} \le \overline{w}_{ik}\,\textcolor{red}{t_{ik}},\quad \textcolor{red}{t_{ik}} \in \{0,1\}
+      && \forall\,i\in[d{+}1],k\in[K] \label{eq:milp3-ind} \\
+    & -\overline{w}_{ik} \le \textcolor{red}{w_{ik}} \le \overline{w}_{ik}
+      && \forall \,i\in[d{+}1],k\in[K]\\
+    & \text{Input-weight pattern encoding} \notag \\*
+    & \textcolor{red}{L_k} = \sum_{i=1}^{d} 2^{i-1}\,\textcolor{red}{t_{ik}},\quad \textcolor{red}{L_k} \in \{0,\ldots,2^d-1\}
+      && \forall\,k\in[K] \label{eq:milp3-enc}\\
+    & \text{Intra-group lexicographic ordering} \notag \\*
+    & \textcolor{red}{L_k} \le \textcolor{red}{L_{k+1}}
+      && \forall\,k \in [K-1]\setminus\{k'\} \label{eq:milp3-lex}
+\end{align}
+\end{subequations}
+
+\subsubsection{<Formulation 3> MILP-4: Final Version (So Far)}
+
+\begin{subequations}
+\label{eq:milp4}
+\begin{align}
+  \min_{\textcolor{red}{w,p,q,z,t,L}} \quad
+    & \sum_{i=1}^{d+1}\sum_{k=1}^{K} \textcolor{red}{t_{ik}}
+      \label{eq:milp4-obj} \\[4pt]
+  \text{s.t.} \quad
+    & \sum_{i=1}^{d+1} \textcolor{red}{w_{ik}}\,\textcolor{black}{x_i^n} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
+      && \forall\,n\in[N],k\in[K] \label{eq:milp4-split} \\
+    & \textcolor{red}{p_k^n},\,\textcolor{red}{q_k^n} \ge 0,\quad \textcolor{red}{z_k^n} \in \{0,1\}
+      && \forall\,n\in[N],k\in[K] \\
+    & \textcolor{red}{p_k^n} \le M_k^n\textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M_k^n(1-\textcolor{red}{z_k^n})
+      && \forall\,n\in[N],k\in[K] \label{eq:milp4-bigM} \\
+    & \sum_{k=1}^{K} v_k^{(k')}\,\textcolor{red}{p_k^n} = \textcolor{black}{y^n}
+      && \forall\,n\in[N] \label{eq:milp4-fit} \\
+    & -\overline{w}_{ik}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{w_{ik}} \le \overline{w}_{ik}\,\textcolor{red}{t_{ik}},\quad \textcolor{red}{t_{ik}} \in \{0,1\}
+      && \forall\,i\in[d{+}1],k\in[K] \label{eq:milp4-ind} \\
+    & -\overline{w}_{ik} \le \textcolor{red}{w_{ik}} \le \overline{w}_{ik}
+      && \forall \,i\in[d{+}1],k\in[K]\\
+    & \text{Input-weight pattern encoding} \notag \\*
+    & \textcolor{red}{L_k} = \sum_{i=1}^{d} 2^{i-1}\,\textcolor{red}{t_{ik}},\quad \textcolor{red}{L_k} \in \{0,\ldots,2^d-1\}
+      && \forall\,k\in[K] \label{eq:milp4-enc}\\
+    & \text{Intra-group lexicographic ordering} \notag \\*
+    & \textcolor{red}{L_k} \le \textcolor{red}{L_{k+1}}
+      && \forall\,k \in [K-1]\setminus\{k'\} \label{eq:milp4-lex}\\
+    & \text{Thiago's trick} \notag \\*
+    &\textcolor{red}{z_k^n} \le \sum_{i=1}^{d+1} \textcolor{red}{t_{ik}}
+        && \forall\,n\in[N],k\in[K] \label{eq:milp4-active}
+\end{align}
+\end{subequations}
+
+\subsubsection{Model Comparison}
+
+I'm adding the tables below for comparison, since we plan to open the experiments section by comparing the models we formulated and showing that our final version outperforms the original MINLP formulation.
+
+Table~\ref{tab:formulation-overview} compares the five formulations in terms of remaining bilinearity and
+symmetry handling.
+Table~\ref{tab:formulation-complexity} reports the number of decision variables and solver
+runs for each formulation; variable counts for MILP-2 and MILP-3 are per subproblem.
+
+\begin{table}[ht]
+  \centering
+  \caption{Formulation overview: bilinearity and symmetry handling.}
+  \label{tab:formulation-overview}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X@{}}
+    \hline
+    \textbf{Formulation} & \textbf{Bilinear?} & \textbf{Symmetry broken?} & \textbf{Key idea} \\
+    \hline
+    MINLP-1 & Yes ($v_k\cdot p_k^n$; $w_{ik}\cdot v_k$)  & None            & Baseline (Fischetti \& Jo) \\
+    MINLP-2 & Yes ($v'_k\cdot p_k^n$)                     & None            & Normalize $v_k\in\{-1,+1\}$ \\
+    MILP-1  & No                                           & None            & McCormick linearization \\
+    MILP-2  & No                                           & Output          & Enumerate output-sign patterns \\
+    MILP-3  & No                                           & Input \& output & Lexicographic input-weight ordering \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Decision variables and complexity of each formulation ($K = N$).
+           Counts for MILP-2 and MILP-3 are per subproblem; these formulations
+           solve $K-1$ independent MILPs and report the best objective found.}
+  \label{tab:formulation-complexity}
+  \setlength{\tabcolsep}{5pt}
+  \small
+  \begin{tabular}{lcrrrll}
+    \hline
+    \textbf{Form.} & \textbf{\#\,Solves} & \textbf{Total vars} & \textbf{Continuous} & \textbf{Binary} & \textbf{Int.$^\dagger$} & \textbf{Type} \\
+    \hline
+    MINLP-1 & $1$   & $K(3N+3d+4)$ & $K(2N+2d+3)$ & $K(N+d+1)$  & ---  & MINLP \\
+    MINLP-2 & $1$   & $K(3N+2d+3)$ & $K(2N+d+1)$  & $K(N+d+2)$  & ---  & MINLP \\
+    MILP-1  & $1$   & $K(4N+2d+3)$ & $K(3N+d+1)$  & $K(N+d+2)$  & ---  & MILP  \\
+    MILP-2  & $K-1$ & $K(3N+2d+2)$ & $K(2N+d+1)$  & $K(N+d+1)$  & ---  & MILP  \\
+    MILP-3  & $K-1$ & $K(3N+2d+3)$ & $K(2N+d+1)$  & $K(N+d+1)$  & $K$  & MILP  \\
+    \hline
+  \end{tabular}
+
+  \smallskip
+  \raggedright\small
+  $^\dagger$MILP-3 adds $K$ integer variables $L_k\in\{0,\ldots,2^d-1\}$ for the
+  input-weight pattern encoding.
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%% CHAPTER 5 %%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Experiments}
+\label{sec:experiments}
+
+
+
+% \subsection{Previous Approach/Benchmark: Gradient-Based Algorithm}
+% \label{sec:benchmark}
+
+% {\bf This section does not belong here}
+% To assess the quality of the MIP solutions, we compare them against a
+% gradient-based sparsification baseline. For each training instance, we
+% train a single-hidden-layer ReLU network with the same architecture ($K = N$
+% neurons) using the Adam optimizer for 5{,}000 epochs with a reweighted
+% $\ell^p$ proximal sparsification loss:
+% \[
+%   \mathcal{L}(\theta) \;=\; \mathrm{MSE}(f_\theta, y)
+%   \;+\; \lambda \sum_{k=1}^K \sum_{i=1}^d |v_k\,w_{ik}|^p
+%   \;+\; \lambda \sum_{k=1}^K |v_k\,b_k|^p,
+% \]
+% where $\lambda > 0$ is a regularization coefficient. This objective
+% approximates the $\ell_0$ path norm (the sparsity objective~\eqref{eq:obj})
+% with a continuous surrogate, but it does \emph{not} enforce the exact
+% interpolation constraint~\eqref{eq:fit}.
+
+% After training, we define the \emph{benchmark sparsity} as the number of
+% effective weight products $v_k w_{ik}$ (and $v_k b_k$) whose absolute value
+% exceeds a small tolerance. We also extract weight bounds from the benchmark
+% solution: for each input dimension $i$ and for the bias, the bound is set to twice
+% the maximum observed $|v_k w_{ik}|$ (resp.\ $|v_k b_k|$) across all neurons,
+% with a minimum floor of $0.1$. These data-driven bounds are used as
+% $\overline{w}$, $\overline{b}$, and $\overline{v}$ in all MIP formulations; they tighten
+% the big-M constants and the variable domains without introducing infeasibility.
+% (If a MIP is found to be infeasible, we apply a retry-with-scaling loop of up to four retries, each multiplying the bounds by ten.)
+
+% The benchmark serves two purposes: it provides a competitive (but
+% non-certifiable) sparsity target against which to compare the MIP objective,
+% and it seeds the MIP with tight variable bounds that substantially reduce
+% solve time.
+
+Story is that we did clever things to try and solve the MILP model.
+
+Then we say that we are the first model that can solve this to optimality -- we are better than Rob and Julia.
+
+Then we show that this is better for binary classification...
+
+
+Jeff thinks we need a quick experiment showing different between MINLP1 and the final formulation.
+
+\subsection{Regression}
+\subsection{Classification}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%% CHAPTER 6 %%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}
+
+Given the greater complexity of neural networks and the inherent nonlinearities from modeling their training, 
+ ReLU is a general enough type of network but...
+
+Explain that training is nonlinear compared to optimizing over trained ReLUs
+
+And even when weights are fixed, there are scalability challenges
+
+But this is still important because of constraint learning
+
+Those are the tasks in which models are small enough that we expect them to be interpretable. 
+
+% ---- Bibliography ----
+%
+% BibTeX users should specify bibliography style 'splncs04'.
+% References will then be sorted and formatted in the correct style.
+%
+\bibliographystyle{splncs04}
+\bibliography{cpaior_references}
+%
+
+\clearpage
+\appendix
+\section{Finite Weight Bounds}
+\label{app:weight-bounds}
+
+We use the augmented input $\mathbf{x}=(1,\mathbf{\tilde{x}})$ and
+weight vector $\mathbf{w}_k=(w_{0k},\mathbf{\tilde{w}}_k)$, so the
+bias of neuron $k$ is the weight $w_{0k}$ on the constant input $x_0=1$.
+Lemma~\ref{lem:finite-weight-bounds} states that under mild assumptions, we can derive finite bounds on these weights
+that permit exact interpolation of the observations.
+
+{\bf Proof of Lemma~\ref{lem:finite-weight-bounds} (Finite weight bounds).}
+\begin{proof}
+  First, we choose a linear projection onto the real line that maps the input observations to distinct, quantitatively separated points.  To do so, choose a vector $a$ whose coordinates are selected independently and uniformly from $[-1,1]$.  For $h=\mathbf{\tilde{x}}^n-\mathbf{\tilde{x}}^{n'}$, select a coordinate $i$ with $|h_i|\ge\Delta$. Conditional on the other coordinates of $a$, the value of $a^\top h$ is uniform on an interval of length $2|h_i|$, so
+\[
+  \Pr\!\left\{|a^\top h|<\eta \,\middle|\, (a_\ell)_{\ell\ne i}\right\}
+  \le \frac{2\eta}{2|h_i|}
+  \le \frac{\eta}{\Delta}.
+\]
+For each pair $n<n'$, define the event
+\[
+  E_{nn'}:=
+  \left\{\left|a^\top
+  (\mathbf{\tilde{x}}^n-\mathbf{\tilde{x}}^{n'})\right|<\eta\right\}.
+\]
+Writing $a_{-i}=(a_\ell)_{\ell\ne i}$, the law of total probability gives
+\[
+  \Pr(E_{nn'})
+  =\mathbb{E}_{a_{-i}}\!\left[\Pr(E_{nn'}\mid a_{-i})\right]
+  \le\mathbb{E}_{a_{-i}}\!\left[\frac{\eta}{\Delta}\right]
+  =\frac{\eta}{\Delta}.
+\]
+There are $Q=\binom{N}{2}$ distinct pairs, so the union bound yields
+\[
+  \Pr\!\left(\bigcup_{n<n'}E_{nn'}\right)
+  \le\sum_{n<n'}\Pr(E_{nn'})
+  \le\frac{Q\eta}{\Delta}.
+\]
+Choosing
+\[
+  \eta=\frac{\Delta}{2Q}=\frac{\Delta}{N(N-1)}
+\]
+makes the probability that any projected pair is closer than $\eta$
+at most $1/2$. Consequently,
+\[
+  \Pr\!\left\{
+    \left|a^\top
+    (\mathbf{\tilde{x}}^n-\mathbf{\tilde{x}}^{n'})\right|
+    \ge\frac{\Delta}{N(N-1)}
+    \quad\text{for every }n<n'
+  \right\}\ge\frac12.
+\]
+Since this probability is positive, there exists a single vector
+$a\in[-1,1]^d$ that provides the required separation for every pair
+simultaneously.
+
+
+Fix this $a$ and reorder the observations so that
+$t^1<\cdots<t^N$, where $t^n=a^\top\mathbf{\tilde{x}}^n$.
+Then $|t^n|\le dR$ and $t^{n+1}-t^n\ge\eta$. Define
+\[
+  s^n=\frac{y^{n+1}-y^n}{t^{n+1}-t^n}\quad(1\le n<N),
+  \qquad c^1=s^1,\quad c^n=s^n-s^{n-1}\quad(2\le n<N).
+\]
+These coefficients satisfy
+\[
+  |s^n|\le\frac{2L}{\eta},\qquad
+  |c^n|\le\frac{4L}{\eta}=\frac{4LN(N-1)}{\Delta}=B.
+\]
+The spline
+\[
+  g(t)=y^1+\sum_{n=1}^{N-1}c^n\ReLU(t-t^n)
+\]
+has value $y^1$ at $t^1$ and slope $s^n$ on $(t^n,t^{n+1})$,
+so $g(t^n)=y^n$ for every $n$.
+To complete the construction, we express the interpolating spline
+\[
+  g(a^\top\mathbf{\tilde{x}})
+  =y^1+\sum_{n=1}^{N-1}c^n\ReLU(a^\top\mathbf{\tilde{x}}-t^n)
+\]
+as a neural network whose output weights lie in $\{-1,+1\}$.
+Each neuron contributes a term of the form
+\[
+  v_k\ReLU(\mathbf{w}_k^\top\mathbf{x})
+  =v_k\ReLU\left(w_{0k}+\sum_{i=1}^d w_{ik}\tilde{x}_i\right),
+\]
+so we choose these parameters to reproduce the constant and hinge
+terms of the spline.
+
+A key observation is that a nonnegative multiplier can move inside
+ReLU.  Using $c^n=\sgn(c^n)|c^n|$, with $\sgn(0)=0$, gives
+\[
+  c^n\ReLU(z)
+  =\sgn(c^n)|c^n|\ReLU(z)
+  =\sgn(c^n)\ReLU(|c^n|z).
+\]
+We use neuron $1$ to represent the constant term, choosing
+\[
+  (w_{01},\mathbf{\tilde{w}}_1,v_1)
+  =(|y^1|,0,\sgn(y^1)),
+\]
+so 
+\[
+  v_1\ReLU(\mathbf{w}_1^\top\mathbf{x})
+  =\sgn(y^1)\ReLU(|y^1|)
+  =y^1.
+\]
+The remaining neurons represent the $N-1$ hinge terms.
+Neuron $n+1$ corresponds to hinge $n$, so for
+$n=1,\ldots,N-1$ we choose
+\[
+  w_{0,n+1}=-|c^n|t^n,\qquad
+  \mathbf{\tilde{w}}_{n+1}=|c^n|a,\qquad
+  v_{n+1}=\sgn(c^n).
+\]
+Its contribution is therefore
+\begin{align*}
+  v_{n+1}\ReLU(\mathbf{w}_{n+1}^\top\mathbf{x})
+  &=\sgn(c^n)
+    \ReLU\bigl(|c^n|a^\top\mathbf{\tilde{x}}-|c^n|t^n\bigr)\\
+  &=c^n\ReLU(a^\top\mathbf{\tilde{x}}-t^n).
+\end{align*}
+Summing the contributions of these neurons gives exactly $g(a^\top\mathbf{\tilde{x}})$.
+The previously established bounds
+$|c^n|\le B$, $|a_i|\le1$, and $|t^n|\le dR$ imply that each
+hinge neuron satisfies
+\[
+  |w_{i,n+1}|=|c^n|\,|a_i|\le B,
+  \qquad
+  |w_{0,n+1}|=|c^n|\,|t^n|\le dRB.
+\]
+Since $\Delta\le2R$, we have
+$dRB=4dRLN(N-1)/\Delta\ge L$. The constant neuron's bias weight
+therefore satisfies $|w_{01}|=|y^1|\le L\le dRB$.
+Thus $|w_{0k}|\le dRB$ for every constructed neuron.
+At this stage, all output weights belong to $\{-1,0,+1\}$. Whenever
+an output weight $v_k$ is zero, the construction also sets
+$w_{ik}=0$ for every $i\in\{0,\ldots,d\}$.
+Replacing this output weight by $+1$
+therefore leaves the function and all bounds unchanged. If $K>N$, give
+each additional neuron $w_{ik}=0$ for all $i\in\{0,\ldots,d\}$ and
+$v_k=+1$. Thus every output weight lies in $\{-1,+1\}$, and the network
+satisfies~\eqref{eq:weight-bounds}.
+\qed
+\end{proof}
+
+% In the augmented notation of the formulation, the lemma permits
+% $\overline{w}_{ik}=B$ for $i\in[d]$,
+% $\overline{w}_{0k}=dRB$, and
+% $\overline{v}_k=1$. A valid pre-activation bound is
+% \[
+%   M_k^n=B\sum_{i=1}^d|\tilde{x}_i^n|+dRB
+%       \le2dRB.
+% \]
+
+
+{\bf Proof of Lemma~\ref{lem:output-normalization}}
+
+\begin{proof}
+For each neuron, let $\alpha_k=|v_k|\le1$ and set
+\[
+  \widehat v_k=
+  \begin{cases}
+    \sgn(v_k),&v_k\ne0,\\
+    1,&v_k=0,
+  \end{cases}
+  \qquad
+  \widehat w_{ik}=\alpha_kw_{ik},\quad
+  \widehat p_k^n=\alpha_kp_k^n,\quad
+  \widehat q_k^n=\alpha_kq_k^n.
+\]
+Here the incoming weights include the bias, so
+$\widehat b_k=\alpha_kb_k$. By positive homogeneity, for every
+augmented input $\mathbf{x}=(\mathbf{\tilde{x}},1)$,
+\[
+  \widehat v_k\ReLU(\widehat{\mathbf{w}}_k^\top\mathbf{x})
+  =\widehat v_k\alpha_k\ReLU(\mathbf{w}_k^\top\mathbf{x})
+  =v_k\ReLU(\mathbf{w}_k^\top\mathbf{x}).
+\]
+This identity also holds when $v_k=0$, because all transformed incoming
+weights and activations are zero. Since $0\le\alpha_k\le1$, the weight
+bounds and the activation bounds $M_k^n$ remain valid with the same $z$.
+The pre-activation equations are preserved by scaling both sides by
+$\alpha_k$, and $\widehat v_k\widehat p_k^n=v_kp_k^n$ preserves the
+interpolation equations. Finally,
+$\widehat v_k\widehat w_{ik}=v_kw_{ik}$ preserves every path product,
+so the same $t$ satisfies the path-indicator constraints and has the same
+objective value.\qed
+\end{proof}
+
+
+\end{document}
