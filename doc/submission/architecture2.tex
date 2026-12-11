@@ -23,11 +23,12 @@
 ]
   % Center the input layer's vertical span on the output node at y=-.06.
   \node[input neuron] (x0) at (0,3.54) {$1$};
+  \node[anchor=east,inner sep=0pt] at ([xshift=-2mm]x0.west) {$i=0$};
   \foreach \index/\height in {1/1.94,2/.34,i/-1.66,d/-3.66}
     \node[input neuron] (x\index) at (0,\height) {$x_{\index}$};
   \foreach \index/\height in {1/3.42,2/1.53,k/-.86,K/-3.26}
     \node[hidden neuron] (h\index) at (4.86,\height) {$h_{\index}$};
-  \node[input neuron] (y) at (9.72,-.06) {$y$};
+  \node[input neuron] (y) at (9.42,-.06) {$y$};
 
   % All displayed input nodes connect to all displayed hidden nodes.
   \foreach \source in {0,1,2,i,d}
@@ -56,13 +57,13 @@
 
   \node[heading,text=architectureLabelBlue] at (0,4.89) {Input\\Layer};
   \node[heading,text=architectureRed] at (4.86,4.89) {Hidden\\Layer};
-  \node[heading,text=architectureLabelBlue] at (9.72,4.89) {Output\\Layer};
+  \node[heading,text=architectureLabelBlue] at (9.42,4.89) {Output\\Layer};
   \node[heading,text=architectureRed] at (2.43,-4.40) {Input\\Weight};
-  \node[heading,text=architectureRed] at (7.29,-4.40) {Output\\Weight};
+  \node[heading,text=architectureRed] at (7.14,-4.40) {Output\\Weight};
 
   \draw[sample brace] (-.77,-3.66) -- (-.77,1.94);
   \node[text=architectureLabelBlue] at (-2.05,-.86) {$x^n$};
-  \draw[sample brace] (10.52,.56) -- (10.52,-.68);
-  \node[text=architectureLabelBlue] at (11.76,-.06) {$y^n$};
+  \draw[sample brace] (10.22,.56) -- (10.22,-.68);
+  \node[text=architectureLabelBlue] at (11.46,-.06) {$y^n$};
 \end{tikzpicture}%
 \endgroup

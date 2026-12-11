@@ -429,4 +429,166 @@ $z_k^n\le\sum_{i=1}^{d+1}t_{ik}$ used in the paper are invariant under
 all neuron permutations; they do not themselves distinguish neuron
 labels or make the symmetry breaking complete.
 
+\section*{Ordering neurons by their activation indicators}
+
+Fix the output signs to $v^{(r)}$ as in~\eqref{eq:sign-pattern}.
+The remaining group $H_r$ can permute the neurons within either sign
+group. To order them by their behavior on the training samples, use
+the activation column $z_k=(z_k^1,\ldots,z_k^N)$ as the ordering key.
+Fix one sample order for all neurons and impose
+\begin{equation}
+  z_k\lexle z_{k+1}
+  \qquad \text{for }k\in I_r:=\{1,\ldots,K-1\}\setminus\{r\},
+  \label{eq:activation-order}
+\end{equation}
+where $0<1$. The first sample on which two columns differ determines
+their order. For example, $(0,1)\lexlt(1,0)$ because the first entries
+are $0$ and $1$. Requiring $z_k^n\le z_{k+1}^n$ on \emph{every} sample
+would discard both arrangements of these two columns. The same neuron
+permutation must apply to every sample.
+
+\paragraph{A linear formulation.}
+For each adjacent pair $k\in I_r$, introduce $N$ continuous variables
+$s_{k,n}\in[0,1]$ and set $s_{k,0}=0$. The intended value of $s_{k,n}$
+is zero while the first $n$ entries of the columns agree and one once
+those entries establish $z_k\lexlt z_{k+1}$. For $n=1,\ldots,N$, impose
+\begin{equation}
+  \begin{aligned}
+    s_{k,n-1} &\le s_{k,n},\\
+    z_{k+1}^n-z_k^n &\le s_{k,n}
+      \le z_{k+1}^n-z_k^n+2s_{k,n-1}.
+  \end{aligned}
+  \label{eq:activation-prefix}
+\end{equation}
+
+\begin{proposition}
+For binary activation columns, \eqref{eq:activation-prefix} admits a
+feasible assignment to $s$ exactly when \eqref{eq:activation-order}
+holds. For each such pair of columns the assignment is unique.
+\end{proposition}
+\begin{proof}
+While $s_{k,n-1}=0$, the second line forces
+$s_{k,n}=z_{k+1}^n-z_k^n$. Equal bits give zero. The pair $(0,1)$
+gives one, and the pair $(1,0)$ is infeasible because it would give
+$-1$. Once $s_{k,n-1}=1$, monotonicity and the upper bound force
+$s_{k,n}=1$. At that point every difference in $\{-1,0,1\}$ satisfies
+the second line. Starting from $s_{k,0}=0$, these cases determine every
+state and admit precisely the lexicographically ordered pairs, including
+equal columns.
+\end{proof}
+Each adjacent comparison uses $N$ additional continuous variables and
+$3N$ scalar linear inequalities, in addition to the variable bounds.
+The largest absolute coefficient is two. For the related polyhedral
+treatment of lexicographically ordered binary columns, see
+\href{https://optimization-online.org/2017/10/6301/}{Bendotti, Fouilhoux,
+and Rottner}.
+
+\paragraph{Combining activation and weight indicators.}
+Equation~\eqref{eq:activation-order} can serve as the sole ordering
+within each sign group. If we retain the existing order by $L_k$
+from~\eqref{eq:partial-order}, we can use the activation columns to
+break ties in $L_k$. For this purpose, apply the same formulation to
+the length-$(d+N)$ binary columns
+\[
+  (t_{dk},t_{d-1,k},\ldots,t_{1k},\,z_k^1,\ldots,z_k^N).
+\]
+The first $d$ bits reproduce the order by $L_k$ in~\eqref{eq:code}.
+The activation bits decide the comparison only when those $d$ bits
+agree. Imposing the two orders independently could discard an entire
+orbit. For instance, if $L_a<L_b$ and $z_b\lexlt z_a$ for two
+same-sign neurons, each order requires a different neuron to come first.
+
+\paragraph{Which representatives survive.}
+Sorting whole blocks by the chosen key within each sign group preserves
+feasibility and the objective by Proposition~\ref{prop:symmetry}.
+Thus every orbit retains at least one representative, and the minimum
+over the sign-pattern subproblems is the original optimal value.
+With activation ordering alone, each orbit has a unique sorted
+activation matrix. In Example~\ref{ex:residual}, the two positive
+neurons have the same code $L_2=L_3=1$, but their activation columns
+are $z_2=(0,1,1)$ and $z_3=(0,0,1)$. The second sample breaks the tie,
+placing the block of neuron~3 before that of neuron~2. Both activation
+ordering alone and the combined ordering select this representative.
+
+An orbit has a unique \emph{full solution} after sorting precisely
+when blocks tied on the chosen key are identical. For example, take two
+positive-sign neurons with zero biases and respective weights $1/4$ and
+$3/4$ on one input. On the sample $(x^1,y^1)=(1,1)$ both neurons are
+active, both have $L_k=1$, and their outputs sum to the target. Exchanging
+the two weights and their associated variables gives a distinct feasible
+solution with the same ordered indicator columns. To distinguish the
+network parameters in such a tie, one can compare the augmented weight
+vectors. To distinguish every full MILP assignment, one must also resolve
+ties in any undetermined auxiliary coordinates, as in~\eqref{eq:complete-key}.
+
+\clearpage
+\subsection*{Full MILP with weight indicators first and activations second}
+
+Fix the number $r$ of negative output weights. Set $v_k^{(r)}=-1$ for
+$k\le r$ and $v_k^{(r)}=+1$ for $k>r$. Write $[a]=\{1,\ldots,a\}$,
+$m=d+N$, and $I_r=\{1,\ldots,K-1\}\setminus\{r\}$. Thus $k\in I_r$
+indexes adjacent neurons with the same sign. Use $\widehat x^n=(x^n,1)$
+and $\widehat w_k=(w_k,b_k)$, so coordinate $d+1$ is the bias.
+For each neuron, define a column of $m$ bits by
+\begin{equation}
+  u_{k,j}=
+  \begin{cases}
+    t_{d+1-j,k}, & 1\le j\le d,\\
+    z_k^{j-d},   & d+1\le j\le m.
+  \end{cases}
+  \qquad
+  \Delta_{k,j}=u_{k+1,j}-u_{k,j}\quad(k\in I_r).
+  \label{eq:combined-key-bits}
+\end{equation}
+Here $u$ and $\Delta$ are shorthand for expressions in the existing
+binary variables. The bias indicator contributes to the objective and
+is omitted from the ordering key, as in~\eqref{eq:code}.
+
+With the neuron-independent bounds $\overline W_i$ and $M_n$ of
+\eqref{eq:model}, the full subproblem is
+\begin{subequations}\label{eq:combined-milp}
+\begin{alignat}{2}
+  \min_{\widehat w,p,q,t,z,s}\quad&
+    \sum_{k=1}^{K}\sum_{i=1}^{d+1}t_{ik} & & \\
+  \text{s.t.}\quad&
+    \widehat w_k^\top\widehat x^n=p_k^n-q_k^n
+    && k\in[K],\ n\in[N],\\
+  & 0\le p_k^n\le M_n z_k^n,\quad 0\le q_k^n\le M_n(1-z_k^n)\qquad
+    && k\in[K],\ n\in[N],\\
+  & \sum_{k=1}^K v_k^{(r)}p_k^n=y^n
+    && n\in[N],\\
+  & -\overline W_i t_{ik}\le\widehat w_{ik}\le\overline W_i t_{ik}
+    && i\in[d+1],\ k\in[K],\\
+  & z_k^n\le\sum_{i=1}^{d+1}t_{ik}
+    && k\in[K],\ n\in[N],\label{eq:combined-active}\\[2pt]
+  & s_{k,0}=0 && k\in I_r,\\
+  & s_{k,j-1}\le s_{k,j} && k\in I_r,\ j\in[m],\\
+  & \Delta_{k,j}\le s_{k,j}\le\Delta_{k,j}+2s_{k,j-1}
+    && k\in I_r,\ j\in[m],\label{eq:combined-compare}\\
+  & 0\le s_{k,j}\le1 && k\in I_r,\ j\in[m],\\
+  & t_{ik}\in\{0,1\},\quad\widehat w_{ik}\in\mathbb R
+    && i\in[d+1],\ k\in[K],\\
+  & z_k^n\in\{0,1\},\quad p_k^n,q_k^n\in\mathbb R
+    && k\in[K],\ n\in[N].
+\end{alignat}
+\end{subequations}
+Row~\eqref{eq:combined-active} retains the activation inequality in the
+paper's MILP-4. Omitting that row gives the corresponding MILP-3 variant.
+In both variants $s$ is continuous and the prefix constraints replace
+the $L_k$ variables and their ordering inequalities.
+
+The comparison carries $s_{k,d}$ from the last weight indicator into
+the first activation. If the two weight-indicator patterns agree, then
+$s_{k,d}=0$, and the first differing activation must be $0$ in neuron
+$k$ and $1$ in neuron $k+1$. If the weight bits already establish strict
+order, then $s_{k,d}=1$ and every activation pattern is allowed for
+either neuron. Equal combined keys are feasible. Sorting the blocks
+in this way therefore retains a representative of every orbit of the
+chosen base model.
+
+Take the minimum subproblem value over $r=0,\ldots,K$, treating
+infeasible subproblems as having value $+\infty$. A negative target
+rules out $r=0$, and a positive target rules out $r=K$. Thus when both
+signs occur in the data it suffices to solve for $r=1,\ldots,K-1$.
+
 \end{document}

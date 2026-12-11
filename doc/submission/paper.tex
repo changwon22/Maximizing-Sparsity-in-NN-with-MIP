@@ -34,6 +34,7 @@
 \usepackage{hyperref}
 \usepackage{enumerate}
 \usepackage{enumitem}
+\usepackage{booktabs}
 
 \DeclareMathOperator{\ReLU}{ReLU}
 \DeclareMathOperator{\sgn}{sgn}
@@ -283,7 +284,8 @@ For notational convenience, we let $\mathbf{w}_k := (b_k, \mathbf{\tilde{w}}_k) 
 \centering
 \resizebox{\textwidth}{!}{\input{architecture2.tex}}
 \Description{Blue input nodes connect through gray weighted arrows to peach hidden nodes with red bias labels. The hidden nodes connect to a single blue output node. Red labels identify input and output weights; braces identify the input sample and its scalar output.}
-\caption{Single-hidden-layer feedforward ReLU network with $d$ inputs, $K$ hidden neurons, and a scalar output.} \label{fig:architecture}
+\caption{Single-hidden-layer feedforward ReLU network with $d$ inputs, $K$ hidden neurons, and a scalar output.} 
+\label{fig:architecture}
 \end{figure}
 
 Following~\cite{nakhleh2025global}, we define the sparsity of a network as the total number of nonzero weight paths from the inputs to the output.
@@ -365,10 +367,10 @@ With these definitions, we can write a MINLP formulation to minimize the network
 \label{eq:minlp1}
 \begin{align}
   \min_{\textcolor{red}{w,v,p,q,z,t} \in \mathcal{B}}  \quad
-    & \sum_{i=1}^{d+1}\sum_{k=1}^{K} \textcolor{red}{t_{ik}}
+    & \sum_{i=0}^{d}\sum_{k=1}^{K} \textcolor{red}{t_{ik}}
       \label{eq:minlp1-obj} \tag{MINLP}\\[4pt]
   \text{s.t.} \quad
-    & \sum_{i=1}^{d+1} \textcolor{black}{x_i^n} \textcolor{red}{w_{ik}} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
+    & \sum_{i=0}^{d} \textcolor{black}{x_i^n} \textcolor{red}{w_{ik}} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
       && \forall\,n\in[N],k\in[K] \label{eq:minlp1-split} \\
     % & \textcolor{red}{p_k^n} ,\textcolor{red}{q_k^n} \ge 0, \quad \textcolor{red}{z_k^n} \in \{0,1\}
     %   && \forall\,n\in[N],k\in[K]\\
@@ -379,7 +381,7 @@ With these definitions, we can write a MINLP formulation to minimize the network
     % & \textcolor{red}{u_{ik}}=\textcolor{red}{w_{ik}}\textcolor{red}{v_k}
     %   && \forall \,i\in[d{+}1],k\in[K] \label{eq:minlp1-u}\\
     & -\overline{w}_{ik}\overline{v}_k\,\textcolor{red}{t_{ik}} \le \textcolor{red}{w_{ik}}\textcolor{red}{v_k} \le \overline{w}_{ik} \overline{v}_k \textcolor{red}{t_{ik}} %\quad \textcolor{red}{t_{ik}} \in \{0,1\}
-      && \forall \,i\in[d{+}1],k\in[K]. \label{eq:minlp1-ind}
+      && \forall \,i\in \{0, \ldots ,d\}, ,k\in[K]. \label{eq:minlp1-ind}
     % & -\overline{W}_i \le \textcolor{red}{w_{ik}} \le \overline{W}_i
     %   && \forall \,i\in[d{+}1],k\in[K] \\
     % & -\overline{v} \le \textcolor{red}{v_k} \le \overline{v}
@@ -389,78 +391,6 @@ With these definitions, we can write a MINLP formulation to minimize the network
 
 Equations~\ref{eq:minlp1-split} split the pre-activation of neuron $k$ for input $n$ into positive and negative parts, and inequalities~\eqref{eq:minlp1-bigM} ensure that at most one of the two parts is positive.   Equations~\eqref{eq:minlp1-fit} force the network output to exact match the sampled output for for each sample $n$.  Finally, inequalities~\eqref{eq:minlp1-ind} ensure that the binary variable $t_{ik} = 1$ when the path weight $w_{ik} v_k$ is not zero.  Minimizing the sum of the $t_{ik}$ variables then minimizes the total number of non-zero path-weights required for out network to exactly interpolate the input data samples. 
 
-
-% writes the output as the linear combination of the activated 
-% To avoid confusion in the formulation, we use \textcolor{red}{red} for decision variables. 
-
-
-% \subsubsection{Objective Function}
-% $\sum_{i=1}^{d+1}\sum_{k=1}^{K} {t_{ik}}$
-
-% The binary variable $t_{ik}$, for $i \in [d+1]$ and $k \in [K]$, flags a nonzero weight path from input feature $i$ through neuron $k$ to the output $y$; for $i=d+1$, it flags a nonzero bias path of neuron $k$.
-
-% \subsubsection{Constraints}
-
-% \begin{enumerate}[label=(\alph*), leftmargin=2.5em]
-%     \item \textbf{Pre-activation:}
-%       $\sum_{i=1}^{d+1} w_{ik}\,\tilde{x}_i^n = p_k^n - q_k^n$ \par
-%       The left-hand side is the inner product of the (augmented) input data and the input weights of neuron $k$, where
-%       $\tilde{x}^n = (x_1^n, \ldots, x_d^n, 1)^\top \in \mathbb{R}^{d+1}$.
-%     \item \textbf{ReLU Activation:}
-%       $p_k^n,\, q_k^n \ge 0,
-%       \quad z_k^n \in \{0,1\},
-%       \quad p_k^n \le M_n z_k^n,
-%       \quad q_k^n \le M_n (1 - z_k^n)$ \par
-%       This encoding follows Fischetti and Jo~\cite{fischetti2018deep}.
-%       If the pre-activation value is positive, the neuron is active ($z_k^n=1$), so $p_k^n \ge 0$ and $q_k^n=0$. If the pre-activation value is negative, the neuron is inactive ($z_k^n=0$), so $p_k^n = 0$ and $q_k^n \ge 0$.
-%       The sample-wise big-M constant is set to the largest attainable pre-activation magnitude, which depends on the sample and the weight bounds: $M_n=\overline{w}\sum_{i=1}^{d}|x_i^n| + \overline{b}$.
-%     \item \textbf{Data Fitting:}
-%       $\sum_{k=1}^{K} p_k^n\, v_k = y^n$ \par
-%       We require the network to fit the data exactly, i.e., $f_\theta(x^n) = y^n$:
-%       the inner product of the activated outputs of the neurons and the corresponding output weights must equal the label $y^n$.
-%     \item \textbf{Nonzero Indicator:}
-%       $u_{ik} = w_{ik}\, v_k,
-%       \quad -\overline{W}_i \overline{v}\, t_{ik} \le u_{ik} \le \overline{W}_i \overline{v}\, t_{ik},
-%       \quad t_{ik} \in \{0,1\}$ \par
-%       The variable $u_{ik}$ captures the value of the weight path, and the binary variable $t_{ik}$ indicates whether $u_{ik}$ is nonzero.
-%     \item \textbf{Bounds on Weights:}
-%       $-\overline{W}_i \le w_{ik} \le \overline{W}_i,
-%       \quad -\overline{v} \le v_k \le \overline{v}$ \par
-%       These bounds define the parameter box used in the formulation; the bounds
-%       used in our experiments are discussed in Section~\ref{sec:experiments}.
-% \end{enumerate}
-
-
-
-% \subsubsection{<Formulation 1> MINLP-1: Baseline (Fischetti \& Jo)}
-% \begin{subequations}
-% \label{eq:minlp1}
-% \begin{align}
-%   \min_{\textcolor{red}{W,v,p,q,z,u,t}} \quad
-%     & \sum_{i=1}^{d+1}\sum_{k=1}^{K} \textcolor{red}{t_{ik}}
-%       \label{eq:minlp1-obj} \\[4pt]
-%   \text{s.t.} \quad
-%     & \sum_{i=1}^{d+1} \textcolor{red}{w_{ik}}\,\textcolor{blue}{\tilde{x}_i^n} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
-%       && \forall\,n\in[N],k\in[K] \label{eq:minlp1-split} \\
-%     & \textcolor{red}{p_k^n} ,\textcolor{red}{q_k^n} \ge 0, \quad \textcolor{red}{z_k^n} \in \{0,1\}
-%       && \forall\,n\in[N],k\in[K]\\
-%     & \textcolor{red}{p_k^n} \le M_n \textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M_n(1 - \textcolor{red}{z_k^n})
-%       && \forall\,n\in[N],k\in[K] \label{eq:minlp1-bigM} \\
-%     & \sum_{k=1}^{K} \textcolor{red}{p_k^n}\,\textcolor{red}{v_k} = \textcolor{blue}{y^n}
-%       && \forall\,n\in [N] \label{eq:minlp1-fit} \\
-%     & \textcolor{red}{u_{ik}}=\textcolor{red}{w_{ik}}\textcolor{red}{v_k}
-%       && \forall \,i\in[d{+}1],k\in[K] \label{eq:minlp1-u}\\
-%     & -\overline{W}_i\overline{v}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{u_{ik}} \le \overline{W}_i\overline{v}\,\textcolor{red}{t_{ik}}, \quad \textcolor{red}{t_{ik}} \in \{0,1\}
-%       && \forall \,i\in[d{+}1],k\in[K] \label{eq:minlp1-ind}\\
-%     & -\overline{W}_i \le \textcolor{red}{w_{ik}} \le \overline{W}_i
-%       && \forall \,i\in[d{+}1],k\in[K] \\
-%     & -\overline{v} \le \textcolor{red}{v_k} \le \overline{v}
-%       && \forall \,k\in[K]
-% \end{align}
-% \end{subequations}
-
-% MINLP-1 requires a single solve with $K(3N+3d+4)$ decision variables ($K(2N+2d+3)$ continuous and $K(N+d+1)$ binary)
-% and $K(6N+6d+4)+2N$ constraints, of which $N+(d+1)K$ are bilinear equalities.
 
 The data-fitting constraint~\eqref{eq:minlp1-fit} and the path-weight product~\eqref{eq:minlp1-ind} are bilinear functions of our decision variables, so~\eqref{eq:minlp1} is a nonconvex Mixed-Integer Nonlinear Program (MINLP).
 
@@ -490,7 +420,7 @@ The mixed-integer nonlinear program~\eqref{eq:minlp1} is computationally challen
 % \textbf{Changwon: I'll update the flowchart...}
 
 \subsection{MILP-1}
-Our first reformulation technique relies on an output-weight normalization to write the bilinear products from formulation~\eqref{eq:minlp1} as the product of a bounded continuous variable and a binary variable.
+Our first reformulation technique relies on an output-weight normalization to re-write the bilinear products from formulation~\eqref{eq:minlp1} as the product of a bounded continuous variable and a binary variable.
 
 % The bilinear expressions in~\eqref{eq:minlp1-fit} and~\eqref{eq:minlp1-ind} are
 
@@ -547,38 +477,150 @@ Corollary~\ref{cor:output-signs} allows us to directly linearize one of the two 
   -\overline{w}_{ik}t_{ik}\le w_{ik}\le\overline{w}_{ik}t_{ik}
   \qquad i\in[d+1],\ k\in[K].
 \]
-The data-fitting equations~\eqref{eq:minlp1-fit} still contain the bilinear products $p_k^nv_k$, which can be linearized using a standard reformulation technique. 
-
-We write $v_k = 2v'_k - 1$ with $v'_k \in \{0,1\}$, introduce auxiliary variables $r_k^n = v'_k \, p_k^n$, and linearize this bilinear term exactly via McCormick envelopes, which converts the MINLP into a pure MILP.
-
-{\bf Jeff left off here}.
-
-\subsubsection{MILP-1: McCormick}
-
+The data-fitting equations~\eqref{eq:minlp1-fit} still contain the bilinear products $p_k^nv_k$, which can be linearized using a standard reformulation technique, leveraging the fact that we may assume that $v_k \in \{-1,1\}$.  To convert the instance to a binary MILP, we make use of the transformation $v_k = 2v'_k - 1$ with $v'_k \in \{0,1\}$.
+We also introduce the auxiliary variables $r_k^n \ \forall k \in [K], n \in [N]$ that we will force to take the value $r_k^n = v_k' p_k^n$ at binary values $v_k'$.  Using the set $\mathcal B'$ to represent the bound and domain constraints for the decision variables, we may write the resulting 0-1 MILP as 
 \begin{subequations}
 \label{eq:milp1}
 \begin{align}
-  \min_{\textcolor{red}{w,v',p,q,z,r,t}} \quad
+  \min_{\textcolor{red}{(w,v',p,q,z,r,t)} \in \mathcal{B}'} \quad
     & \sum_{i=1}^{d+1}\sum_{k=1}^{K} \textcolor{red}{t_{ik}}
-      \label{eq:milp1-obj} \\[4pt]
+      \label{eq:milp1-obj} \tag{MILP}\\[4pt]
   \text{s.t.} \quad
-    & \sum_{i=1}^{d+1} \textcolor{red}{w_{ik}}\,\textcolor{black}{x_i^n} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
+    & \sum_{i=0}^{d} \textcolor{red}{w_{ik}}\,\textcolor{black}{x_i^n} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n}
       && \forall\,n\in[N],k\in[K] \label{eq:milp1-split} \\
-    & \textcolor{red}{p_k^n} ,\textcolor{red}{q_k^n} \ge 0, \quad \textcolor{red}{z_k^n} \in \{0,1\}
-      && \forall\,n\in[N],k\in[K]\\
+    % & \textcolor{red}{p_k^n} ,\textcolor{red}{q_k^n} \ge 0, \quad \textcolor{red}{z_k^n} \in \{0,1\}
+    %   && \forall\,n\in[N],k\in[K]\\
     & \textcolor{red}{p_k^n} \le M_k^n \textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M_k^n(1 - \textcolor{red}{z_k^n})
       && \forall\,n\in[N],k\in[K] \label{eq:milp1-bigM} \\
     & \sum_{k=1}^{K}\bigl(2\textcolor{red}{r_k^n} - \textcolor{red}{p_k^n}\bigr) = \textcolor{black}{y^n}
       && \forall\,n\in [N] \label{eq:milp1-fit} \\
-    & -\overline{w}_{ik}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{w_{ik}} \le \overline{w}_{ik}\,\textcolor{red}{t_{ik}}, \quad \textcolor{red}{t_{ik}} \in \{0,1\}
+    & -\overline{w}_{ik}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{w_{ik}} \le \overline{w}_{ik}\,\textcolor{red}{t_{ik}}, 
       && \forall\,i\in[d{+}1],k\in[K] \label{eq:milp1-ind}\\
-    & \text{McCormick constraints} \notag \\*
-    & 0\le \textcolor{red}{r_k^n} \le M_k^n\textcolor{red}{v_k'}, \quad \textcolor{red}{v_k'} \in \{0,1\}
-      && \forall\,n\in[N],k\in[K]\\
+    & 0\le \textcolor{red}{r_k^n} \le M_k^n\textcolor{red}{v_k'}, && \forall\,n\in[N],k\in[K] \label{eq:milp1-mc-1}\\
     & \textcolor{red}{p_k^n} - M_k^n(1-\textcolor{red}{v_k'})\le \textcolor{red}{r_k^n} \le \textcolor{red}{p_k^n}
-      && \forall\,n\in[N],k\in[K] \label{eq:milp1-mc}
+      && \forall\,n\in[N],k\in[K] \label{eq:milp1-mc-2}
 \end{align}
 \end{subequations}
+The linear equality constraints~\eqref{eq:milp1-fit} enforce the data fitting constraints as in~\eqref{eq:minlp1-fit}, as long as $r_k^n = v_k' p_k^n$ at binary values $v_k'$.  This requirement is enforced with the linear inequality constraints~\eqref{eq:milp1-mc-1} and~\eqref{eq:milp1-mc-2}.
+
+Computation results in Section~\ref{sec:benchmark} will demonstrate that reformulation~\eqref{eq:milp1-obj} is significantly easier to solve then the original mixed-integer nonlinear program~\eqref{eq:minlp1-obj}.  However~\eqref{eq:milp1-obj} still is difficult to solve for a number of reasons.  In the remaining portions of this section, 
+
+One reason is symmetry, A second reason is the big-M McCormick inequality introduced by...
+
+
+% This explains why syeemtry breaking isn't complete, but we don't need this paragraph.
+% Each permutation orbit intersects exactly one of these sign-pattern
+% subproblems. However, the subgroup preserving $v^{(r)}$ is
+% \begin{equation}
+%   H_r=\mathfrak S_r\times\mathfrak S_{K-r},
+%   \label{eq:residual-group}
+% \end{equation}
+% which permutes neurons independently within the negative and positive
+% groups. Here $\mathfrak S_0$ denotes the trivial group. There are
+% $r!(K-r)!$ such permutations; the number of distinct remaining
+% assignments in the orbit is
+% $r!(K-r)!/\prod_Bq_B!$. Thus sign-pattern enumeration is complete on
+% the projection onto output signs, but incomplete on full solutions.
+
+\subsection{Symmetry Handling}
+
+The $K$ hidden neurons in a single-hidden-layer ReLU network have no intrinsic ordering. Permuting them preserves both the function represented by the network and the number of nonzero weight paths.  A solver can therefore explore several solutions that differ only in how the hidden neurons are ordered.  We break this symmetry in two stages. First, we enumerate output-sign patterns according to the number of negative output weights.  The enumeration has a significant side benefit of linearizing the data-fit constraints in~\eqref{eq:milp1-obj}.  Second, within each sign group, we  order the neurons by their incoming-weight indicators.
+
+Let $\mathcal F$ be the feasible set of~\eqref{eq:milp1-obj}.  The output weight of neuron $k$ is $v_k=2v'_k-1$, where $v'_k\in\{0,1\}$. We assume that the weight bounds and activation bounds are shared across neurons, so that $\overline w_{ik}=\overline w_i$ and $M_k^n=M^n$ for every $k$. Write a solution as $S=(C_1,\ldots,C_K)$, where \[ C_k=(\mathbf w_k,v'_k,p_k,q_k,z_k,r_k,t_k) \] collects all variables associated with neuron $k$, including its bias $w_{0k}$. The symmetric group $\mathfrak S_K$ acts on $\mathcal F$ by moving the entire block $C_k$ to position $\pi(k)$. Equivalently,
+
+\begin{equation}
+  (\pi\cdot S)_k=C_{\pi^{-1}(k)},\qquad k=1,\ldots,K.
+  \label{eq:action}
+\end{equation}
+
+\begin{proposition}[Hidden-neuron permutation symmetry]
+\label{prop:symmetry}
+For every $S\in\mathcal F$ and $\pi\in\mathfrak S_K$, the solution
+$\pi\cdot S$ is feasible, represents the same function as $S$ on every
+input, and has the same objective value.
+\end{proposition}
+\begin{proof}
+The bounds and constraints for each neuron are identical, so every
+permuted block satisfies the constraints at its new position.
+The network output, the left-hand side of each fitting equation, and the
+sparsity objective are sums over neurons. A permutation merely reorders
+their summands.
+\end{proof}
+
+The \emph{orbit} of $S$ is the set
+$\mathcal O(S)=\{\pi\cdot S:\pi\in\mathfrak S_K\}$. Each orbit is an
+equivalence class of solutions under relabeling of the hidden neurons.
+These classes form the \emph{orbit partition}
+$\mathcal F/\mathfrak S_K$. Since the objective is constant on each
+orbit, retaining one or more representatives from every orbit preserves
+the optimal value.
+
+\newpage
+\paragraph{Output-sign patterns.}
+Let $k'$ be the number of negative output weights in $S$. Every
+permutation preserves this count, and we can move the $k'$ neurons with
+negative output weights to the first $k'$ positions. Thus the $2^K$
+possible sign vectors give rise to $K+1$ canonical patterns,
+\begin{equation}
+  \mathbf v^{(k')}=
+  (\underbrace{-1,\ldots,-1}_{k'},
+   \underbrace{+1,\ldots,+1}_{K-k'}),\qquad k'=0,\ldots,K.
+  \label{eq:sign-pattern}
+\end{equation}
+Each orbit has a representative in exactly one of the subproblems
+obtained by fixing $\mathbf v=\mathbf v^{(k')}$. Once the signs are
+fixed, the remaining hidden-neuron permutations form the subgroup
+$\mathfrak S_{k'}\times\mathfrak S_{K-k'}$, which permutes the $k'$
+negative-sign neurons and the $K-k'$ positive-sign neurons independently.
+In that subproblem, the fitting equation for sample $n$ becomes
+\[
+  \sum_{k=1}^K v_k^{(k')}p_k^n=y^n,
+\]
+where $p_k^n$ is the ReLU output of neuron $k$ on sample $n$. This equation is linear in the activations, so we can eliminate the product variables $r_k^n=v'_k p_k^n$ and their defining constraints.
+
+% Since $p_k^n\ge 0$, a negative target rules out the all-positive
+% pattern, and a positive target rules out the all-negative pattern.
+% When the data contain targets of both signs, only the $K-1$ interior
+% patterns need to be considered.
+
+\paragraph{Ordering within sign groups.}
+Neurons with the same output sign can still exchange positions. For
+neuron $k$, encode the binary indicators $t_{1k},\ldots,t_{dk}$ of its
+$d$ feature weights by
+\begin{equation}
+  L_k=\sum_{i=1}^d 2^{i-1}t_{ik},\qquad
+  L_k\in\{0,\ldots,2^d-1\}.
+  \label{eq:code}
+\end{equation}
+The bias indicator $t_{0k}$ is excluded from the code and moves with its
+neuron. In the subproblem with $k'$ negative output weights, impose
+\begin{equation}
+  L_k\le L_{k+1},\qquad
+  k\in\{1,\ldots,K-1\}\setminus\{k'\}.
+  \label{eq:partial-order}
+\end{equation}
+This orders the vectors $(t_{dk},\ldots,t_{1k})$ lexicographically
+within each sign group. At the largest index $h$ where two vectors
+differ, the coefficient $2^{h-1}$ exceeds the sum $2^{h-1}-1$ of
+all lower-index coefficients, so the bit at $h$ determines their order.
+
+Sorting the blocks of any feasible solution by $(v_k,L_k)$, first by
+sign and then by indicator code, produces a representative of its orbit
+that satisfies both restrictions. The minimum over the resulting
+subproblems therefore equals the optimal value of the original
+normalized MILP. More than one representative survives precisely when
+two distinct neuron blocks have the same sign and indicator code. Such
+blocks can exchange positions while satisfying both ordering rules.
+
+
+
+The largest absolute coefficient is two. For the related polyhedral
+treatment of lexicographically ordered binary columns, see
+\href{https://optimization-online.org/2017/10/6301/}{Bendotti, Fouilhoux,
+and Rottner}.
+
+
+{\bf Old}
 
 \subsection{Symmetry Handling}
 
@@ -796,40 +838,6 @@ runs for each formulation; variable counts for MILP-2 and MILP-3 are per subprob
 
 
 
-% \subsection{Previous Approach/Benchmark: Gradient-Based Algorithm}
-% \label{sec:benchmark}
-
-% {\bf This section does not belong here}
-% To assess the quality of the MIP solutions, we compare them against a
-% gradient-based sparsification baseline. For each training instance, we
-% train a single-hidden-layer ReLU network with the same architecture ($K = N$
-% neurons) using the Adam optimizer for 5{,}000 epochs with a reweighted
-% $\ell^p$ proximal sparsification loss:
-% \[
-%   \mathcal{L}(\theta) \;=\; \mathrm{MSE}(f_\theta, y)
-%   \;+\; \lambda \sum_{k=1}^K \sum_{i=1}^d |v_k\,w_{ik}|^p
-%   \;+\; \lambda \sum_{k=1}^K |v_k\,b_k|^p,
-% \]
-% where $\lambda > 0$ is a regularization coefficient. This objective
-% approximates the $\ell_0$ path norm (the sparsity objective~\eqref{eq:obj})
-% with a continuous surrogate, but it does \emph{not} enforce the exact
-% interpolation constraint~\eqref{eq:fit}.
-
-% After training, we define the \emph{benchmark sparsity} as the number of
-% effective weight products $v_k w_{ik}$ (and $v_k b_k$) whose absolute value
-% exceeds a small tolerance. We also extract weight bounds from the benchmark
-% solution: for each input dimension $i$ and for the bias, the bound is set to twice
-% the maximum observed $|v_k w_{ik}|$ (resp.\ $|v_k b_k|$) across all neurons,
-% with a minimum floor of $0.1$. These data-driven bounds are used as
-% $\overline{w}$, $\overline{b}$, and $\overline{v}$ in all MIP formulations; they tighten
-% the big-M constants and the variable domains without introducing infeasibility.
-% (If a MIP is found to be infeasible, we apply a retry-with-scaling loop of up to four retries, each multiplying the bounds by ten.)
-
-% The benchmark serves two purposes: it provides a competitive (but
-% non-certifiable) sparsity target against which to compare the MIP objective,
-% and it seeds the MIP with tight variable bounds that substantially reduce
-% solve time.
-
 Story is that we did clever things to try and solve the MILP model.
 
 Then we say that we are the first model that can solve this to optimality -- we are better than Rob and Julia.
@@ -839,8 +847,105 @@ Then we show that this is better for binary classification...
 
 Jeff thinks we need a quick experiment showing different between MINLP1 and the final formulation.
 
+
+\subsection{Previous Approach/Benchmark: Gradient-Based Algorithm}
+\label{sec:benchmark}
+
+To assess the quality of the MIP solutions, we compare them against a
+gradient-based sparsification baseline. For each training instance, we
+train a single-hidden-layer ReLU network with the same architecture ($K = N$
+neurons) using the Adam optimizer for 5{,}000 epochs with a reweighted
+$\ell^p$ proximal sparsification loss:
+\[
+  \mathcal{L}(\theta) \;=\; \mathrm{MSE}(f_\theta, y)
+  \;+\; \lambda \sum_{k=1}^K \sum_{i=1}^d |v_k\,w_{ik}|^p
+  \;+\; \lambda \sum_{k=1}^K |v_k\,b_k|^p,
+\]
+where $\lambda > 0$ is a regularization coefficient. This objective
+approximates the $\ell_0$ path norm (the sparsity objective~\eqref{eq:obj})
+with a continuous surrogate, but it does \emph{not} enforce the exact
+interpolation constraint~\eqref{eq:fit}.
+
+After training, we define the \emph{benchmark sparsity} as the number of
+effective weight products $v_k w_{ik}$ (and $v_k b_k$) whose absolute value
+exceeds a small tolerance. We also extract weight bounds from the benchmark
+solution: for each input dimension $i$ and for the bias, the bound is set to twice
+the maximum observed $|v_k w_{ik}|$ (resp.\ $|v_k b_k|$) across all neurons,
+with a minimum floor of $0.1$. These data-driven bounds are used as
+$\overline{w}$, $\overline{b}$, and $\overline{v}$ in all MIP formulations; they tighten
+the big-M constants and the variable domains without introducing infeasibility.
+(If a MIP is found to be infeasible, we apply a retry-with-scaling loop of up to four retries, each multiplying the bounds by ten.)
+
+The benchmark serves two purposes: it provides a competitive (but
+non-certifiable) sparsity target against which to compare the MIP objective,
+and it seeds the MIP with tight variable bounds that substantially reduce
+solve time.
+
+\subsection{Model Comparison}
+
+Thiago: the performance profiles below are based on the same instances used for classification.
+
+I have included a collection of scatter plots atop them.
+
+\begin{figure}
+%\includegraphics[width=\textwidth]{scatter_plots_MILP1_MILP4.eps}
+\caption{Scatter plots comparing runtime (top) and solution value (bottom).} \label{fig:scatter}
+\end{figure}
+
+
+\begin{figure}
+%\includegraphics[width=\textwidth]{performance_profile_N10_K5.eps}
+\caption{$N=10, K=5$.} \label{fig:n10_k5}
+\end{figure}
+
+\begin{figure}
+%\includegraphics[width=\textwidth]{performance_profile_N10_K10.eps}
+\caption{$N=10, K=10$.} \label{fig:n10_k10}
+\end{figure}
+
+\begin{figure}
+%\includegraphics[width=\textwidth]{performance_profile_N20_K5.eps}
+\caption{$N=20, K=5$.} \label{fig:n20_k5}
+\end{figure}
+
+
 \subsection{Regression}
 \subsection{Classification}
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+% needs \usepackage{booktabs}
+\begin{tabular}{rrlrrrrrr}
+\toprule
+\begin{tabular}[b]{@{}c@{}}$K$\end{tabular} & \begin{tabular}[b]{@{}c@{}}$N$\end{tabular} & \begin{tabular}[b]{@{}c@{}}method\end{tabular} & \begin{tabular}[b]{@{}c@{}}fit\end{tabular} & \begin{tabular}[b]{@{}c@{}}sparsity\\(vs.\ MILP)\end{tabular} & \begin{tabular}[b]{@{}c@{}}oos acc.\\(vs.\ MILP)\end{tabular} & \begin{tabular}[b]{@{}c@{}}MILP optimal /\\GD matches\end{tabular} & \begin{tabular}[b]{@{}c@{}}GD fits,\\MILP not\end{tabular} & \begin{tabular}[b]{@{}c@{}}GD sparser /\\better than MILP\end{tabular} \\
+\hline
+5 & 10 & MILP & 112/115 & 6.8 & 0.765 & 73 & -- & -- \\
+5 & 10 & plain GD & 83/115 & 38.1 vs.\ 6.5 (82) & 0.725 & 0 & 1 & 0 (0) \\
+5 & 10 & GD $p = 1$ & 85/115 & 9.5 vs.\ 6.6 (83) & 0.704 & 15 & 2 & 13 (5) \\
+5 & 10 & GD $p = 0.7$ & 81/115 & 7.4 vs.\ 6.6 (79) & 0.690 & 15 & 2 & 17 (6) \\
+5 & 10 & GD $p = 0.4$ & 70/115 & 6.4 vs.\ 6.3 (69) & 0.685 & 14 & 1 & 16 (6) \\
+5 & 10 & GD $p = 0.1$ & 69/115 & 7.1 vs.\ 5.9 (69) & 0.680 & 8 & 0 & 14 (5) \\
+\hline
+5 & 20 & MILP & 53/95 & 8.6 & 0.794 & 21 & -- & -- \\
+5 & 20 & plain GD & 47/95 & 49.9 vs.\ 8.3 (35) & 0.768 & 0 & 12 & 0 (0) \\
+5 & 20 & GD $p = 1$ & 53/95 & 15.9 vs.\ 8.5 (38) & 0.764 & 1 & 15 & 2 (1) \\
+5 & 20 & GD $p = 0.7$ & 47/95 & 11.5 vs.\ 7.5 (34) & 0.747 & 5 & 13 & 4 (1) \\
+5 & 20 & GD $p = 0.4$ & 41/95 & 10.3 vs.\ 7.5 (32) & 0.753 & 3 & 9 & 6 (1) \\
+5 & 20 & GD $p = 0.1$ & 38/95 & 9.9 vs.\ 6.3 (31) & 0.745 & 2 & 7 & 7 (1) \\
+\hline
+10 & 10 & MILP & 85/115 & 10.7 & 0.794 & 42 & -- & -- \\
+10 & 10 & plain GD & 103/115 & 84.1 vs.\ 8.9 (79) & 0.766 & 0 & 24 & 0 (0) \\
+10 & 10 & GD $p = 1$ & 105/115 & 9.8 vs.\ 10.3 (82) & 0.750 & 7 & 23 & 21 (0) \\
+10 & 10 & GD $p = 0.7$ & 102/115 & 7.9 vs.\ 10.3 (82) & 0.764 & 14 & 20 & 24 (0) \\
+10 & 10 & GD $p = 0.4$ & 98/115 & 7.6 vs.\ 10.2 (80) & 0.760 & 9 & 18 & 24 (0) \\
+10 & 10 & GD $p = 0.1$ & 98/115 & 8.4 vs.\ 9.9 (80) & 0.753 & 5 & 18 & 23 (0) \\
+\hline
+\end{tabular}
+\caption{MILP (MILP3) vs.\ gradient descent (GD) on 23 datasets, 5 samples per dataset and $N$, 300\,s of CPU time per run. Sparsity: mean nonzeros of GD vs.\ the MILP on the samples where both fit (number of samples in parentheses). Out-of-sample accuracy: mean over the samples where the MILP fits. Last column: samples where both fit and GD is sparser; in parentheses, those the MILP solved to proven optimality, where GD uses weights outside the MILP's bound of 1.}
+\label{tab:milp-vs-gd}
+\end{table}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%% CHAPTER 6 %%%%%%%%%%%%%%%%
@@ -1059,3 +1164,5 @@ objective value.\qed
 
 
 \end{document}
+
+
