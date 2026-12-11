@@ -22,9 +22,11 @@ indicators to incoming-weight indicators and can strictly improve the
 LP bound on the sparsity objective. There is a small qualification:
 at zero preactivation, it removes some otherwise feasible assignments
 of the activation indicator, while preserving every represented network
-and its objective value. This note explains that qualification, derives
-three extensions, and gives an example with strict improvements in the
-LP bound.
+and its objective value. This note derives strengthenings from the data,
+the output signs, and the ordering of neurons within each sign block.
+It also explains the nonempty-neuron restrictions in manuscript
+equations (16)--(23) and gives an example with strict improvements in
+the LP bound.
 
 \section{Setting and notation}
 
@@ -245,6 +247,110 @@ Rounding the resulting bound on the integer sum yields
 If $M_n=0$ and $y^n\ne0$, the bounded model is infeasible. The
 unrounded bound is already implied by the LP constraints; rounding is
 what can strengthen the relaxation.
+
+\section{Strengthening within ordered sign blocks}
+\label{sec:ordered-blocks}
+
+\subsection{Choosing which neurons must be nonempty}
+
+Suppose one target is positive and another is negative. Each hidden
+neuron contributes a nonnegative ReLU output multiplied by its output
+sign. Fitting the positive target requires a positive-sign neuron to
+contribute, and fitting the negative target requires a negative-sign
+neuron to contribute. Thus at least two hidden neurons, one of each
+sign, must have a nonzero feature weight or bias. Write
+\[
+  \tau_j=\sum_{i=1}^{d+1}t_{ij}.
+\]
+Manuscript equation (16) is $\tau_j\ge1$. It requires a selected
+coefficient at a specified neuron $j$. To see which neurons we can
+specify, take the indicators to be the support of the weights and
+biases, so their sum gives the sparsity cost of the network.
+
+\paragraph{Why the last neuron?}
+In subproblem $\mathcal P(k)$ the first $k$ neurons have negative output
+sign and the remaining $K-k$ have positive sign. Within each block the
+manuscript orders the feature-indicator vectors $(t_{dj},\ldots,t_{1j})$
+by nondecreasing code $L_j=\sum_{i=1}^d 2^{i-1}t_{ij}$. The all-zero
+vector comes first. If any neuron in the block has a nonzero feature weight,
+the last neuron has a positive code and hence a selected feature.
+If all the codes are zero, the neurons tie because the code omits the
+bias. The block must still contribute on some sample, so a neuron with
+a nonzero bias can be placed last. Thus each block can be ordered to
+satisfy (16) at its last position.
+
+\paragraph{When can we require the whole block?}
+A neuron whose incoming weights and bias are all zero contributes zero
+with either output sign. Changing an empty negative neuron to positive
+moves the same network from $\mathcal P(k)$ to $\mathcal P(k-1)$ at the
+same sparsity cost. Changing an empty positive neuron to negative moves
+it to $\mathcal P(k+1)$. In both cases we can sort each block again.
+The table gives manuscript equations (17)--(23) for targets of both
+signs. Each entry in the last two columns identifies the neurons on
+which to impose $\tau_j\ge1$. A neighbor counts as solved only if it
+was solved to completion before $\mathcal P(k)$ began.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Block sizes & Neighbor solved? & Negative block & Positive block\\
+\midrule
+$k>K-k$ & $\mathcal P(k-1)$ yes & All $j\le k$ (18) & Last $j=K$ (17)\\
+        & $\mathcal P(k-1)$ no  & Last $j=k$ (19) & Last $j=K$ (17)\\
+$k<K-k$ & $\mathcal P(k+1)$ yes & Last $j=k$ (20) & All $j>k$ (21)\\
+        & $\mathcal P(k+1)$ no  & Last $j=k$ (20) & Last $j=K$ (22)\\
+$k=K-k$ & --- & Last $j=k$ (23) & Last $j=K$ (23)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To see why the optimum survives, fix the nonempty neurons of a network
+and consider the first subproblem in the solve order that can represent
+them. If (18) applies there, the negative block cannot contain an empty
+neuron, since changing its sign would put the network in $\mathcal P(k-1)$,
+which was solved earlier. The same reasoning for (21) uses
+$\mathcal P(k+1)$. The first compatible subproblem therefore retains a
+representation at the original cost. For example, with $K=5$, two nonempty
+neurons of each sign and one empty neuron fit in both $\mathcal P(2)$
+and $\mathcal P(3)$. If $\mathcal P(2)$ is solved first, (18) in
+$\mathcal P(3)$ requires a selected coefficient in each of its three
+negative neurons. The same four nonempty neurons have already been
+accounted for at their original cost in $\mathcal P(2)$.
+
+\subsection{Thiago's inequality for two neurons in the same block}
+
+The feature-indicator ordering also strengthens~\eqref{eq:trick}. Once
+a neuron in a block has a selected feature, every later neuron in that
+block has at least one selected feature. For every sample $n$ and
+positions $j\le\ell$ in the same sign block, impose
+\begin{equation}
+  \boxed{\quad z_j^n\le t_{d+1,j}+\sum_{i=1}^{d}t_{i\ell}.\quad}
+  \label{eq:ordered-activation-link}
+\end{equation}
+The bias indicator belongs to the earlier neuron $j$, whose own bias
+can account for its activation. To verify the inequality, suppose
+$z_j^n=1$ and $t_{d+1,j}=0$. By~\eqref{eq:trick}, some feature
+indicator of $j$ equals one. Hence $L_\ell\ge L_j>0$, so some feature
+indicator of $\ell$ also equals one. Neuron $\ell$ may use a different
+feature and may be inactive on sample $n$. This argument applies in
+any ordered sign block, including for data with targets of a single sign.
+
+Taking $\ell=j$ recovers Thiago's original row. Wherever (17)--(23)
+of the manuscript already impose $\tau_j\ge1$, that row follows from
+$z_j^n\le1$. The rows for $\ell>j$ can still strengthen the LP there.
+For example, with $d=2$, take feature-indicator pairs in the order
+$(t_1,t_2)$ to be $(1,0)$ at $j$ and $(0,\tfrac12)$ at $\ell$.
+Let their bias indicators be $0$ and $\tfrac12$, respectively. Both
+codes equal one and both $\tau$ values equal one. Thus the ordering,
+the nonemptiness rows, and the original linking row at $j$ allow
+$z_j^n=1$. Inequality~\eqref{eq:ordered-activation-link} cuts off that
+fractional assignment because its right-hand side is $\tfrac12$.
+For a network realizing this LP point, take $j=2$, $\ell=3$ and
+$v=(-1,+1,+1)$. With zero biases and first-feature weights $(-1,1,0)$,
+the network fits $(x,y)=((-1,0),-1)$ and $((1,0),1)$. Set all other
+weights to zero and take unit weight bounds. At the positive sample
+neuron~2 has output one, so choosing $z_2^n=1$ gives the stated violation.
 
 \section{Strict improvement: a two-sample example}
 \label{sec:example}

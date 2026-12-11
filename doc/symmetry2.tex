@@ -1,0 +1,117 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1.45in,vmargin=1.25in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{proposition}{Proposition}
+\setcounter{secnumdepth}{0}
+
+\begin{document}
+
+\subsection{Symmetry Handling}
+
+The $K$ hidden neurons in a single-hidden-layer ReLU network have no
+intrinsic ordering. Permuting them preserves both the function represented
+by the network and the number of nonzero weight paths. A solver can
+therefore explore several solutions that differ only in how the hidden
+neurons are numbered. We break this symmetry in two stages. First, we
+enumerate output-sign patterns according to the number of negative output
+weights. Within each sign group, we then order the neurons by their
+incoming-weight indicators.
+
+Let $\mathcal F$ be the feasible set of the normalized MILP before
+symmetry breaking. The output weight of neuron $k$ is
+$v_k=2v'_k-1$, where $v'_k\in\{0,1\}$. We assume that the weight
+bounds and activation bounds are shared across neurons, so that
+$\overline w_{ik}=\overline w_i$ and $M_k^n=M^n$ for every $k$.
+Write a solution as $S=(C_1,\ldots,C_K)$, where
+\[
+  C_k=(\mathbf w_k,v'_k,p_k,q_k,z_k,r_k,t_k)
+\]
+collects all variables associated with neuron $k$, including its bias
+$w_{0k}$. The symmetric group $\mathfrak S_K$ acts on $\mathcal F$ by
+moving the entire block $C_k$ to position $\pi(k)$. Equivalently,
+\begin{equation}
+  (\pi\cdot S)_k=C_{\pi^{-1}(k)},\qquad k=1,\ldots,K.
+  \label{eq:action}
+\end{equation}
+
+\begin{proposition}[Hidden-neuron permutation symmetry]
+\label{prop:symmetry}
+For every $S\in\mathcal F$ and $\pi\in\mathfrak S_K$, the solution
+$\pi\cdot S$ is feasible, represents the same function as $S$ on every
+input, and has the same objective value.
+\end{proposition}
+\begin{proof}
+The bounds and constraints for each neuron are identical, so every
+permuted block satisfies the constraints at its new position.
+The network output, the left-hand side of each fitting equation, and the
+sparsity objective are sums over neurons. A permutation merely reorders
+their summands.
+\end{proof}
+
+The \emph{orbit} of $S$ is the set
+$\mathcal O(S)=\{\pi\cdot S:\pi\in\mathfrak S_K\}$. Each orbit is an
+equivalence class of solutions under relabeling of the hidden neurons.
+These classes form the \emph{orbit partition}
+$\mathcal F/\mathfrak S_K$. Since the objective is constant on each
+orbit, retaining one or more representatives from every orbit preserves
+the optimal value.
+
+\newpage
+\paragraph{Output-sign patterns.}
+Let $k'$ be the number of negative output weights in $S$. Every
+permutation preserves this count, and we can move the $k'$ neurons with
+negative output weights to the first $k'$ positions. Thus the $2^K$
+possible sign vectors give rise to $K+1$ canonical patterns,
+\begin{equation}
+  \mathbf v^{(k')}=
+  (\underbrace{-1,\ldots,-1}_{k'},
+   \underbrace{+1,\ldots,+1}_{K-k'}),\qquad k'=0,\ldots,K.
+  \label{eq:sign-pattern}
+\end{equation}
+Each orbit has a representative in exactly one of the subproblems
+obtained by fixing $\mathbf v=\mathbf v^{(k')}$. Once the signs are
+fixed, the remaining hidden-neuron permutations form the subgroup
+$\mathfrak S_{k'}\times\mathfrak S_{K-k'}$, which permutes the $k'$
+negative-sign neurons and the $K-k'$ positive-sign neurons independently.
+In that subproblem, the fitting equation for sample $n$ becomes
+\[
+  \sum_{k=1}^K v_k^{(k')}p_k^n=y^n,
+\]
+where $p_k^n$ is the ReLU output of neuron $k$ on sample $n$. This
+equation is linear in the activations, so we can eliminate the product
+variables $r_k^n=v'_k p_k^n$ and their defining constraints.
+Since $p_k^n\ge 0$, a negative target rules out the all-positive
+pattern, and a positive target rules out the all-negative pattern.
+When the data contain targets of both signs, only the $K-1$ interior
+patterns need to be considered.
+
+\paragraph{Ordering within sign groups.}
+Neurons with the same output sign can still exchange positions. For
+neuron $k$, encode the binary indicators $t_{1k},\ldots,t_{dk}$ of its
+$d$ feature weights by
+\begin{equation}
+  L_k=\sum_{i=1}^d 2^{i-1}t_{ik},\qquad
+  L_k\in\{0,\ldots,2^d-1\}.
+  \label{eq:code}
+\end{equation}
+The bias indicator $t_{0k}$ is excluded from the code and moves with its
+neuron. In the subproblem with $k'$ negative output weights, impose
+\begin{equation}
+  L_k\le L_{k+1},\qquad
+  k\in\{1,\ldots,K-1\}\setminus\{k'\}.
+  \label{eq:partial-order}
+\end{equation}
+This orders the vectors $(t_{dk},\ldots,t_{1k})$ lexicographically
+within each sign group. At the largest index $h$ where two vectors
+differ, the coefficient $2^{h-1}$ exceeds the sum $2^{h-1}-1$ of
+all lower-index coefficients, so the bit at $h$ determines their order.
+
+Sorting the blocks of any feasible solution by $(v_k,L_k)$, first by
+sign and then by indicator code, produces a representative of its orbit
+that satisfies both restrictions. The minimum over the resulting
+subproblems therefore equals the optimal value of the original
+normalized MILP. More than one representative survives precisely when
+two distinct neuron blocks have the same sign and indicator code. Such
+blocks can exchange positions while satisfying both ordering rules.
+
+\end{document}
