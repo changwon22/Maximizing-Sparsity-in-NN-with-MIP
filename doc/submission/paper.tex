@@ -34,7 +34,6 @@
 \usepackage{hyperref}
 \usepackage{enumerate}
 \usepackage{enumitem}
-\usepackage{booktabs}
 
 \DeclareMathOperator{\ReLU}{ReLU}
 \DeclareMathOperator{\sgn}{sgn}
@@ -259,6 +258,7 @@ Moreover, we note that  embedding sparser networks is preferable in constraint l
 Sparsity of neural networks is often approached as a postprocessing step known as network pruning~\cite{blalock2020state,hoefler2021sparsity}
 (mentioned in Section~\ref{sec:parameters}), 
 which has also been formulated with mathematical optimization by means of proxy objective functions~\cite{aghasi2017nettrim,serra2020lossless,serra2021scaling,yu2022combinatorial,benbaki2023fast,cacciola2023deep}. 
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%% CHAPTER 3 %%%%%%%%%%%%%%%%
@@ -613,78 +613,7 @@ two distinct neuron blocks have the same sign and indicator code. Such
 blocks can exchange positions while satisfying both ordering rules.
 
 
-
-The largest absolute coefficient is two. For the related polyhedral
-treatment of lexicographically ordered binary columns, see
-\href{https://optimization-online.org/2017/10/6301/}{Bendotti, Fouilhoux,
-and Rottner}.
-
-
-{\bf Old}
-
-\subsection{Symmetry Handling}
-
-For the permutation arguments in this subsection, we assume that the
-bounds are shared across neurons: $\overline{w}_{ik}=\overline{w}_i$
-and $M_k^n=M^n$ for every $k\in[K]$. The bounds in
-Lemma~\ref{lem:finite-weight-bounds} have this property.
-
-\subsubsection{Output-Weight Pattern Enumeration}
-By Corollary~\ref{cor:output-signs}, we can replace $[-1,1]^K$ by
-$\{-1,+1\}^K$ without changing the optimum of the bounded model.
-The latter set has $2^K$ output-sign vectors.
-Because the hidden neurons play interchangeable roles in the network, permuting them yields many equivalent solutions with the same weights and biases in different positions, and these permutations leave the set of weight paths unchanged.
-Hence every optimal solution has an equivalent one whose output weights follow a canonical sign pattern, in which all the $-1$ entries precede the $+1$ entries.
-There are $K+1$ canonical patterns, indexed by the number of $-1$
-entries. In the following $K-1$-pattern formulations we assume that
-the labels include both positive and negative values, allowing the two
-boundary patterns to be excluded as justified below. Otherwise, the
-boundary patterns must be retained unless separately ruled out.
-
-For each $k' \in \{1,\ldots,K-1\}$, define the canonical sign pattern
-\begin{equation}
-  \mathbf{v}^{(k')} = (\underbrace{-1,\ldots,-1}_{k'},\;
-              \underbrace{+1,\ldots,+1}_{K-k'})
-  \label{eq:canonical}
-\end{equation}
-and fix $\mathbf{v} = \mathbf{v}^{(k')}$.
-\begingroup
-\setlength{\emergencystretch}{1em}
-The two boundary patterns $\mathbf{v}^{(0)} = (+1,\ldots,+1)$ and $\mathbf{v}^{(K)} = (-1,\ldots,-1)$
-can be excluded whenever the labels take both signs: with all $v_k = +1$, the data-fitting constraint reduces to
-$\sum_k p_k^n = y^n$, which requires $y^n \ge 0$ for every sample (since $p_k^n \ge 0$);
-likewise, all $v_k = -1$ requires $y^n \le 0$ for every sample.
-\par\endgroup
-
-By fixing $\mathbf{v} = \mathbf{v}^{(k')}$ for each $k' \in \{1,\ldots,K-1\}$ in turn, the normalized model decomposes into $K-1$ MILPs: $\mathbf{v}$ is no longer a decision variable, and the bilinear constraints involving $v_k$ become the linear constraints $\sum_{k=1}^{K} \textcolor{red}{p_k^n}\,v_k^{(k')} = \textcolor{black}{y^n}$.
-With $\mathbf{v}$ fixed and nonzero, a weight path is nonzero if and
-only if the corresponding augmented incoming weight $w_{ik}$ is nonzero.
-
-Each of the resulting $K-1$ MILPs, one for each $k' \in \{1,\ldots,K-1\}$, has the formulation given below.
-
-Depending on the computing environment, we can either solve the $K-1$ subproblems in parallel or solve them sequentially, starting from $k'$ close to $\frac{K}{2}$ (the most balanced sign split) and moving outward, so as to find a good feasible solution early. The best objective value found so far can then serve as a cutoff to prune subsequent subproblems, which lets us reach an optimal solution of the bounded problem. The overall MILP-2 optimal value is therefore $\min_{k' \in \{1,\ldots,K-1\}} \mathrm{OPT}(k')$, where $\mathrm{OPT}(k')$
-denotes the optimal value of the subproblem corresponding to $\mathbf{v}^{(k')}$.
-
-The enumeration above covers all $K-1$ canonical output-weight patterns $\mathbf{v}^{(k')}$, $k' \in \{1,\ldots,K-1\}$.
-However, symmetry arises not only from the ordering of the output-weight values but also from permutations among neurons that share the same output weight ($-1$ or $+1$).
-For example, $\mathbf{v}^{(k')}$ has $k'$ entries equal to $-1$ and $K-k'$ entries equal to $+1$.
-There are $k'!$ permutations of the $k'$ neurons with $v_k=-1$ and $(K-k')!$ permutations of the $K-k'$ neurons with $v_k=+1$, for a total of $k'!\,(K-k')!$ equivalent orderings.
-We aim to eliminate this redundancy by imposing an order on the neurons within each group based on their index.
-
-\subsubsection{Lexicographic Ordering}
-To handle this permutation symmetry, we introduce a lexicographic score $L_k$ for each hidden neuron as a new decision variable:
-
-\begin{equation}
-    \textcolor{red}{L_k} = \sum_{i=1}^{d} 2^{i-1}\,\textcolor{red}{t_{ik}},\quad \textcolor{red}{L_k} \in \{0,1, \ldots,2^d-1\}.
-\end{equation}
-
-\noindent
-$L_k$ is an integer variable that encodes the pattern of nonzero input weights of neuron $k$.
-
-\[
-L_m \le L_n \Leftrightarrow
-\text{If $t_{im}=1$, then there exists $j\in \{i,i+1,\ldots,d\}$ such that $t_{jm}=1$}
-\]
+{\bf Jeff left off here}
 
 \subsubsection{Thiago's Trick: name this ???}
 A neuron $k$ can be active on a sample only if at least one of its incoming weights (including the bias) is nonzero:
@@ -777,58 +706,385 @@ A neuron $k$ can be active on a sample only if at least one of its incoming weig
 \end{align}
 \end{subequations}
 
-\subsubsection{Model Comparison}
+% \subsubsection{Model Comparison}
 
-I'm adding the tables below for comparison, since we plan to open the experiments section by comparing the models we formulated and showing that our final version outperforms the original MINLP formulation.
+% I'm adding the tables below for comparison, since we plan to open the experiments section by comparing the models we formulated and showing that our final version outperforms the original MINLP formulation.
 
-Table~\ref{tab:formulation-overview} compares the five formulations in terms of remaining bilinearity and
-symmetry handling.
-Table~\ref{tab:formulation-complexity} reports the number of decision variables and solver
-runs for each formulation; variable counts for MILP-2 and MILP-3 are per subproblem.
+% Table~\ref{tab:formulation-overview} compares the five formulations in terms of remaining bilinearity and
+% symmetry handling.
+% Table~\ref{tab:formulation-complexity} reports the number of decision variables and solver
+% runs for each formulation; variable counts for MILP-2 and MILP-3 are per subproblem.
 
-\begin{table}[ht]
-  \centering
-  \caption{Formulation overview: bilinearity and symmetry handling.}
-  \label{tab:formulation-overview}
-  \small
-  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X@{}}
-    \hline
-    \textbf{Formulation} & \textbf{Bilinear?} & \textbf{Symmetry broken?} & \textbf{Key idea} \\
-    \hline
-    MINLP-1 & Yes ($v_k\cdot p_k^n$; $w_{ik}\cdot v_k$)  & None            & Baseline (Fischetti \& Jo) \\
-    MINLP-2 & Yes ($v'_k\cdot p_k^n$)                     & None            & Normalize $v_k\in\{-1,+1\}$ \\
-    MILP-1  & No                                           & None            & McCormick linearization \\
-    MILP-2  & No                                           & Output          & Enumerate output-sign patterns \\
-    MILP-3  & No                                           & Input \& output & Lexicographic input-weight ordering \\
-    \hline
-  \end{tabularx}
-\end{table}
+% \begin{table}[ht]
+%   \centering
+%   \caption{Formulation overview: bilinearity and symmetry handling.}
+%   \label{tab:formulation-overview}
+%   \small
+%   \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X@{}}
+%     \hline
+%     \textbf{Formulation} & \textbf{Bilinear?} & \textbf{Symmetry broken?} & \textbf{Key idea} \\
+%     \hline
+%     MINLP-1 & Yes ($v_k\cdot p_k^n$; $w_{ik}\cdot v_k$)  & None            & Baseline (Fischetti \& Jo) \\
+%     MINLP-2 & Yes ($v'_k\cdot p_k^n$)                     & None            & Normalize $v_k\in\{-1,+1\}$ \\
+%     MILP-1  & No                                           & None            & McCormick linearization \\
+%     MILP-2  & No                                           & Output          & Enumerate output-sign patterns \\
+%     MILP-3  & No                                           & Input \& output & Lexicographic input-weight ordering \\
+%     \hline
+%   \end{tabularx}
+% \end{table}
 
-\begin{table}[ht]
-  \centering
-  \caption{Decision variables and complexity of each formulation ($K = N$).
-           Counts for MILP-2 and MILP-3 are per subproblem; these formulations
-           solve $K-1$ independent MILPs and report the best objective found.}
-  \label{tab:formulation-complexity}
-  \setlength{\tabcolsep}{5pt}
-  \small
-  \begin{tabular}{lcrrrll}
-    \hline
-    \textbf{Form.} & \textbf{\#\,Solves} & \textbf{Total vars} & \textbf{Continuous} & \textbf{Binary} & \textbf{Int.$^\dagger$} & \textbf{Type} \\
-    \hline
-    MINLP-1 & $1$   & $K(3N+3d+4)$ & $K(2N+2d+3)$ & $K(N+d+1)$  & ---  & MINLP \\
-    MINLP-2 & $1$   & $K(3N+2d+3)$ & $K(2N+d+1)$  & $K(N+d+2)$  & ---  & MINLP \\
-    MILP-1  & $1$   & $K(4N+2d+3)$ & $K(3N+d+1)$  & $K(N+d+2)$  & ---  & MILP  \\
-    MILP-2  & $K-1$ & $K(3N+2d+2)$ & $K(2N+d+1)$  & $K(N+d+1)$  & ---  & MILP  \\
-    MILP-3  & $K-1$ & $K(3N+2d+3)$ & $K(2N+d+1)$  & $K(N+d+1)$  & $K$  & MILP  \\
-    \hline
-  \end{tabular}
+% \begin{table}[ht]
+%   \centering
+%   \caption{Decision variables and complexity of each formulation ($K = N$).
+%            Counts for MILP-2 and MILP-3 are per subproblem; these formulations
+%            solve $K-1$ independent MILPs and report the best objective found.}
+%   \label{tab:formulation-complexity}
+%   \setlength{\tabcolsep}{5pt}
+%   \small
+%   \begin{tabular}{lcrrrll}
+%     \hline
+%     \textbf{Form.} & \textbf{\#\,Solves} & \textbf{Total vars} & \textbf{Continuous} & \textbf{Binary} & \textbf{Int.$^\dagger$} & \textbf{Type} \\
+%     \hline
+%     MINLP-1 & $1$   & $K(3N+3d+4)$ & $K(2N+2d+3)$ & $K(N+d+1)$  & ---  & MINLP \\
+%     MINLP-2 & $1$   & $K(3N+2d+3)$ & $K(2N+d+1)$  & $K(N+d+2)$  & ---  & MINLP \\
+%     MILP-1  & $1$   & $K(4N+2d+3)$ & $K(3N+d+1)$  & $K(N+d+2)$  & ---  & MILP  \\
+%     MILP-2  & $K-1$ & $K(3N+2d+2)$ & $K(2N+d+1)$  & $K(N+d+1)$  & ---  & MILP  \\
+%     MILP-3  & $K-1$ & $K(3N+2d+3)$ & $K(2N+d+1)$  & $K(N+d+1)$  & $K$  & MILP  \\
+%     \hline
+%   \end{tabular}
 
-  \smallskip
-  \raggedright\small
-  $^\dagger$MILP-3 adds $K$ integer variables $L_k\in\{0,\ldots,2^d-1\}$ for the
-  input-weight pattern encoding.
-\end{table}
+%   \smallskip
+%   \raggedright\small
+%   $^\dagger$MILP-3 adds $K$ integer variables $L_k\in\{0,\ldots,2^d-1\}$ for the
+%   input-weight pattern encoding.
+% \end{table}
+
+
+
+\subsection*{Nonempty-neuron constraints of MILP5b - FIRST VERSION; PROBABLY NOT NICE}
+
+\paragraph{Setting.}
+The network is $f(x)=\sum_{j=1}^{K} v_j\,\mathrm{ReLU}(w_j^\top x+b_j)$ with $v_j\in\{-1,+1\}$.
+The enumeration solves one subproblem $\mathcal{P}(k)$ for each $k\in\{0,\dots,K\}$, the number
+of output weights equal to $-1$. In $\mathcal{P}(k)$, the output weights are fixed to
+\[
+  v_1=\dots=v_k=-1, \qquad v_{k+1}=\dots=v_K=+1 ,
+\]
+so neurons $1,\dots,k$ form the \emph{negative block} and neurons $k+1,\dots,K$ the
+\emph{positive block}. For each neuron $j$, the binaries $t_{ij}$, $i=1,\dots,d$, indicate a
+nonzero input weight ($|w_{ij}|\le B\,t_{ij}$), and $t_{d+1,j}$ indicates a nonzero bias. The
+objective is $\min\sum_{j}\sum_{i=1}^{d+1} t_{ij}$. Within each block, the lexicographic
+symmetry-breaking constraints of MILP3 order the neurons by their weight pattern:
+\[
+  L_j=\sum_{i=1}^{d} 2^{\,i-1} t_{ij},\qquad
+  L_j\le L_{j+1}\ \text{ for } 1\le j<k \text{ and for } k<j<K .
+\]
+Neurons without input weights therefore have $L_j=0$ and come first in their block. The
+\emph{last} neuron of a block, $j=k$ or $j=K$, has the largest $L_j$. We write
+\[
+  \tau_j=\sum_{i=1}^{d+1} t_{ij}\qquad\text{(weights and bias),}
+\]
+and call neuron $j$ \emph{empty} if all its parameters are zero, and \emph{nonempty} otherwise.
+The subproblems are solved in a fixed order, starting from $k=\lfloor K/2\rfloor$ and moving
+outward ($\lfloor K/2\rfloor,\ \lfloor K/2\rfloor+1,\ \lfloor K/2\rfloor-1,\dots$). Let
+$\mathcal{T}_k$ be the set of subproblems solved to completion before $\mathcal{P}(k)$.
+
+\paragraph{Constraints.}
+If the training sample contains both labels, MILP5b adds to $\mathcal{P}(k)$:
+\begin{align}
+  &\text{if } 2k>K: &
+  &\tau_K\ge 1 \ \ (k<K), &
+  &\begin{cases}
+     \tau_j\ge 1\ \ \forall j\le k, & k-1\in\mathcal{T}_k,\\
+     \tau_k\ge 1, & \text{otherwise};
+   \end{cases} \label{eq:most-neg}\\
+  &\text{if } 2k<K: &
+  &\tau_k\ge 1 \ \ (k\ge 1), &
+  &\begin{cases}
+     \tau_j\ge 1\ \ \forall j\ge k+1, & k+1\in\mathcal{T}_k,\\
+     \tau_K\ge 1, & \text{otherwise};
+   \end{cases} \label{eq:most-pos}\\
+  &\text{if } 2k=K: &
+  &\tau_k\ge 1, & &\tau_K\ge 1. \label{eq:tie}
+\end{align}
+If the sample has a single label, no constraint is added.
+In words, the \emph{last} neuron of each block is nonempty, and a whole block must be nonempty
+once the neighboring subproblem it would otherwise duplicate has already been solved: the
+negative block when $2k>K$, the positive block when $2k<K$.
+
+\paragraph{Two facts.}
+\begin{enumerate}
+\item \emph{Relabeling.} An empty neuron contributes $v_j\,\mathrm{ReLU}(0)=0$ whatever $v_j$
+  is. Moving it from one block to the other therefore leaves $f$ and its number of nonzeros
+  unchanged. Consider a network with $n_-$ nonempty neurons of output weight $-1$, $n_+$
+  nonempty neurons of output weight $+1$ and $e=K-n_--n_+$ empty neurons. It can be
+  represented in every subproblem $\mathcal{P}(k)$ with $k\in[\,n_-,\ n_-+e\,]$: the empty
+  neurons are split between the blocks, and nothing else changes.
+\item \emph{A nonempty neuron can be last.} If the sample contains both labels, the network
+  must output a negative and a positive value, so $n_-\ge 1$ and $n_+\ge 1$. Within a block,
+  if some neuron has a nonzero input weight, the last neuron does, because $L$ is
+  nondecreasing. Otherwise every neuron of the block has $L_j=0$; the lexicographic
+  constraints do not order them, and a nonempty (bias-only) neuron can be placed last.
+  In both cases $\tau_k\ge1$ and $\tau_K\ge1$ hold. (With a single label, $f$ may be
+  constant and one block may contain only empty neurons, so the constraints are omitted.)
+\end{enumerate}
+
+\begin{proposition}[Exactness]
+Let $f$ fit a sample containing both labels, with $n_-$, $n_+$ and $e$ as above. Let $c$ be the
+subproblem in $[\,n_-,\ n_-+e\,]$ that is solved first. Then $f$ is feasible for $\mathcal{P}(c)$
+under \eqref{eq:most-neg}--\eqref{eq:tie}, with $t_{ij}$ equal to the indicator of its nonzero
+parameters. Hence the optimal value over all subproblems equals that of MILP4. This holds
+for any order of the subproblems.
+\end{proposition}
+
+\begin{proof}
+By fact~2, the constraints on the last neurons hold in every representation of $f$, so only
+the ``whole block'' constraints can exclude it.
+\begin{itemize}
+\item If $2c>K$, the negative block must be entirely nonempty only when $c-1\in\mathcal{T}_c$.
+  Since $c$ is the first subproblem of $[\,n_-,n_-+e\,]$ to be solved, this is possible only
+  if $c-1<n_-$, that is, $c=n_-$. Then the negative block contains no empty neuron.
+\item If $2c<K$, symmetrically, the positive block must be entirely nonempty only when
+  $c=n_-+e$, and then it contains no empty neuron.
+\item If $2c=K$, only the constraints on the last neurons apply.
+\end{itemize}
+Choosing $t_{ij}$ as the support of $f$ satisfies $|w_{ij}|\le Bt_{ij}$, so the objective of this
+solution in $\mathcal{P}(c)$ equals the number of nonzeros of $f$. The constraints only remove
+solutions, so no subproblem can do better than MILP4.
+\end{proof}
+
+\paragraph{How repeated solutions are avoided.}
+Without these constraints, a network with $e$ empty neurons is feasible in all $e+1$
+subproblems $\mathcal{P}(n_-),\dots,\mathcal{P}(n_-+e)$. Each of them would explore it, and the
+search regions around it, again. The cutoff only discards such a solution once it has been
+found. It does not prevent the branch-and-bound from searching the region that contains it.
+In MILP5b, every later subproblem in this range excludes the network:
+\begin{itemize}
+\item In $\mathcal{P}(k)$ with $k>c$, at least one negative-block neuron is empty, and the
+  network can be moved to $\mathcal{P}(k-1)$. With the outward order, $2k>K$ and
+  $k-1\in\mathcal{T}_k$, so \eqref{eq:most-neg} requires every negative-block neuron to be
+  nonempty and cuts it off.
+\item In $\mathcal{P}(k)$ with $k<c$, symmetrically, at least one positive-block neuron is
+  empty, $2k<K$ and $k+1\in\mathcal{T}_k$, so \eqref{eq:most-pos} cuts it off.
+\end{itemize}
+Each network is therefore feasible in exactly one subproblem: the first one in which it can
+be represented, which is the one closest to $K/2$. This is unique up to reordering neurons
+that tie in the lexicographic order. Good solutions thus appear in the first subproblems
+solved, and the later ones only need to search for networks that were not representable
+earlier.
+
+MILP5a instead always requires the whole negative block to be nonempty. It keeps only the
+representation $k=n_-$, which can come late in the order. MILP5b keeps the representation
+that comes first.
+
+\subsection*{Nonempty-neuron constraints of MILP5b - SECOND VERSION}
+
+\paragraph{Setting.}
+The network is $f(x)=\sum_{j=1}^{K} v_j\,\mathrm{ReLU}(w_j^\top x+b_j)$ with $v_j\in\{-1,+1\}$.
+The enumeration solves one subproblem $\mathcal{P}(k)$ for each $k\in\{0,\dots,K\}$, where $k$ is
+the number of negative output weights. In $\mathcal{P}(k)$ the output weights are fixed to
+\[
+  v_1=\dots=v_k=-1, \qquad v_{k+1}=\dots=v_K=+1 ,
+\]
+so neurons $1,\dots,k$ form the \emph{negative block}, with $k$ neurons, and neurons
+$k+1,\dots,K$ form the \emph{positive block}, with $K-k$ neurons.
+
+For each neuron $j$, the binaries $t_{ij}$, $i=1,\dots,d$, indicate a nonzero input weight
+($|w_{ij}|\le B\,t_{ij}$), and $t_{d+1,j}$ indicates a nonzero bias ($|b_j|\le B\,t_{d+1,j}$).
+The objective is $\min\sum_{j=1}^{K}\sum_{i=1}^{d+1} t_{ij}$. A neuron is \emph{empty} if all
+its parameters are zero, and \emph{nonempty} otherwise.
+
+Within each block, the lexicographic symmetry-breaking constraints of MILP3 order the neurons
+by their pattern of nonzero input weights:
+\[
+  \sum_{i=1}^{d} 2^{\,i-1} t_{ij}\ \le\ \sum_{i=1}^{d} 2^{\,i-1} t_{i,j+1}
+  \qquad\text{for } 1\le j<k \text{ and for } k<j<K .
+\]
+Neurons without input weights therefore come first in their block. The \emph{last} neuron of
+a block (neuron $k$ in the negative block, neuron $K$ in the positive block) has the largest
+pattern.
+
+The subproblems are solved in a fixed order. The first is $k=\lfloor K/2\rfloor$, which has
+equal numbers of negative and positive output weights when $K$ is even. The order then moves
+outward ($\lfloor K/2\rfloor,\ \lfloor K/2\rfloor+1,\ \lfloor K/2\rfloor-1,\dots$). Let
+$\mathcal{T}_k$ be the set of subproblems solved to completion before $\mathcal{P}(k)$.
+
+\paragraph{Constraints.}
+The constraints are added only if the training sample contains both labels. Each one requires
+a neuron $j$ to have at least one nonzero parameter (input weight or bias):
+\begin{equation}
+  \sum_{i=1}^{d+1} t_{ij}\ \ge\ 1 . \label{eq:nonempty}
+\end{equation}
+Which neurons receive \eqref{eq:nonempty} depends on whether $\mathcal{P}(k)$ has more
+negative or more positive output weights.
+
+\smallskip\noindent
+\emph{More negative than positive output weights} ($k>K-k$):
+\begin{align}
+  &\sum_{i=1}^{d+1} t_{iK}\ \ge\ 1
+    && \text{(the last positive neuron, if } K-k\ge1\text{)}, \label{eq:neg-pos}\\
+  &\sum_{i=1}^{d+1} t_{ij}\ \ge\ 1\quad \forall\, j=1,\dots,k
+    && \text{if } k-1\in\mathcal{T}_k \text{ (every negative neuron)}, \label{eq:neg-all}\\
+  &\sum_{i=1}^{d+1} t_{ik}\ \ge\ 1
+    && \text{otherwise (the last negative neuron).} \label{eq:neg-last}
+\end{align}
+
+\noindent
+\emph{More positive than negative output weights} ($K-k>k$):
+\begin{align}
+  &\sum_{i=1}^{d+1} t_{ik}\ \ge\ 1
+    && \text{(the last negative neuron, if } k\ge1\text{)}, \label{eq:pos-neg}\\
+  &\sum_{i=1}^{d+1} t_{ij}\ \ge\ 1\quad \forall\, j=k+1,\dots,K
+    && \text{if } k+1\in\mathcal{T}_k \text{ (every positive neuron)}, \label{eq:pos-all}\\
+  &\sum_{i=1}^{d+1} t_{iK}\ \ge\ 1
+    && \text{otherwise (the last positive neuron).} \label{eq:pos-last}
+\end{align}
+
+\noindent
+\emph{Equal numbers of negative and positive output weights} ($k=K-k$, only for even $K$):
+\begin{equation}
+  \sum_{i=1}^{d+1} t_{ik}\ \ge\ 1, \qquad \sum_{i=1}^{d+1} t_{iK}\ \ge\ 1
+  \qquad \text{(the last neuron of each block).} \label{eq:tie}
+\end{equation}
+
+So the last neuron of each block is always nonempty. The \emph{larger} block must be entirely
+nonempty once the subproblem with one neuron fewer in that block has been solved. That
+subproblem is $\mathcal{P}(k-1)$ when the negative block is larger, and $\mathcal{P}(k+1)$ when
+the positive block is larger.
+
+\paragraph{Two facts.}
+\begin{enumerate}
+\item \emph{Relabeling.} An empty neuron contributes $v_j\,\mathrm{ReLU}(0)=0$ whatever its output
+  weight. Moving it from one block to the other therefore leaves $f$ and its number of
+  nonzeros unchanged. Consider a network with $n_-$ nonempty neurons of output weight $-1$,
+  $n_+$ nonempty neurons of output weight $+1$ and $e=K-n_--n_+$ empty neurons. It can be
+  represented in every subproblem $\mathcal{P}(k)$ with $n_-\le k\le n_-+e$, by splitting the
+  empty neurons between the blocks.
+\item \emph{A nonempty neuron can be last.} If the sample contains both labels, $f$ must take a
+  negative and a positive value, so $n_-\ge 1$ and $n_+\ge 1$. Within a block, if some neuron
+  has a nonzero input weight, the last neuron does, because the patterns are nondecreasing.
+  Otherwise no neuron of the block has input weights; the lexicographic constraints then do
+  not order them, and a nonempty (bias-only) neuron can be placed last. In both cases
+  \eqref{eq:neg-pos}, \eqref{eq:neg-last}, \eqref{eq:pos-neg}, \eqref{eq:pos-last} and
+  \eqref{eq:tie} hold. With a single label, $f$ may be constant and one block may contain only
+  empty neurons, so no constraint is added.
+\end{enumerate}
+
+\begin{proposition}[Exactness]
+Let $f$ fit a sample containing both labels, with $n_-$, $n_+$ and $e$ as above, and let $c$ be
+the subproblem with $n_-\le c\le n_-+e$ that is solved first. Then $f$ is feasible for
+$\mathcal{P}(c)$ with all the constraints above, with $t_{ij}=1$ exactly for its nonzero
+parameters. Hence the optimal value over all subproblems equals that of MILP4. This holds
+for any order of the subproblems.
+\end{proposition}
+
+\begin{proof}
+By fact~2, the constraints on the last neurons hold in every representation of $f$. Only
+\eqref{eq:neg-all} and \eqref{eq:pos-all} can exclude it.
+\begin{itemize}
+\item If $\mathcal{P}(c)$ has more negative output weights, \eqref{eq:neg-all} applies only if
+  $c-1$ was solved before $c$. Since $c$ is the first subproblem of the range to be solved,
+  this means $c-1$ lies outside the range, so $c=n_-$. Then the negative block contains no
+  empty neuron and \eqref{eq:neg-all} holds.
+\item If $\mathcal{P}(c)$ has more positive output weights, symmetrically, \eqref{eq:pos-all}
+  applies only if $c=n_-+e$, and then the positive block contains no empty neuron.
+\item If the numbers are equal, only \eqref{eq:tie} applies.
+\end{itemize}
+Setting $t_{ij}=1$ exactly for the nonzero parameters of $f$ satisfies $|w_{ij}|\le Bt_{ij}$ and
+$|b_j|\le Bt_{d+1,j}$. The objective of this solution therefore equals the number of nonzeros of
+$f$. The constraints only remove solutions, so no subproblem can do better than MILP4.
+\end{proof}
+
+\paragraph{How repeated solutions are avoided.}
+Without these constraints, a network with $e$ empty neurons is feasible in all $e+1$
+subproblems $\mathcal{P}(n_-),\dots,\mathcal{P}(n_-+e)$, which would each explore it, and the
+regions around it, again. The cutoff only discards such a solution after it is found. It does
+not keep the branch-and-bound from searching the region that contains it. In MILP5b, every
+subproblem of the range other than the first one solved excludes the network:
+\begin{itemize}
+\item A subproblem $\mathcal{P}(k)$ with $k>c$ has more negative output weights than
+  $\mathcal{P}(c)$. In the outward order, it also has more negative than positive output
+  weights, and $\mathcal{P}(k-1)$ was solved before it. Its negative block contains at least
+  one empty neuron, which could be moved to the positive block to obtain $\mathcal{P}(k-1)$.
+  Constraint \eqref{eq:neg-all} requires every negative neuron to be nonempty, so the network
+  is cut off.
+\item A subproblem $\mathcal{P}(k)$ with $k<c$ has more positive output weights than
+  $\mathcal{P}(c)$. In the outward order, it also has more positive than negative output
+  weights, and $\mathcal{P}(k+1)$ was solved before it. Its positive block contains an empty
+  neuron, and \eqref{eq:pos-all} cuts the network off.
+\end{itemize}
+Each network is therefore feasible in exactly one subproblem: the first one in which it can be
+represented, which is the one closest to equal numbers of negative and positive output
+weights. This is unique up to reordering neurons that tie in the lexicographic order.
+Good solutions thus appear in the first subproblems solved, and the later ones only search
+for networks that could not be represented earlier.
+
+MILP5a instead always requires every negative neuron to be nonempty. It keeps only the
+representation $k=n_-$, in which all empty neurons have positive output weight; that
+subproblem can come late in the order. MILP5b keeps the representation that comes first.
+
+\begin{lemma}[Compatibility with the lexicographic constraints]
+\label{lem:lex}
+Fix a subproblem $\mathcal{P}(k)$ and an assignment of the $K$ neurons of $f$ to its two blocks,
+with $k$ neurons in the negative block and $K-k$ in the positive block, and set $t_{ij}=1$
+exactly for the nonzero parameters of $f$. Suppose each block contains at least one nonempty
+neuron. Then the neurons of each block can be ordered so that
+\begin{enumerate}
+\item the lexicographic constraints of MILP3 hold, and
+\item the last neuron of each block is nonempty.
+\end{enumerate}
+If, in addition, a block contains no empty neuron, then the constraint requiring every neuron of
+that block to be nonempty also holds, for any order.
+\end{lemma}
+
+\begin{proof}
+Let $P_j=\sum_{i=1}^{d} 2^{\,i-1}t_{ij}$ be the weight pattern of neuron $j$. The lexicographic
+constraints require $P_j$ to be nondecreasing within each block. They fix the relative order of
+two neurons only when their patterns differ; neurons with equal patterns may appear in any
+order. Sorting each block by $P_j$ therefore always satisfies the lexicographic constraints,
+whichever neurons the block contains. This covers the representations obtained by moving
+empty neurons between blocks (fact~1).
+
+For the last neuron, take a block in sorted order. If its largest pattern is positive, every
+neuron with that pattern has an input weight and is nonempty, and one of them is last. If its
+largest pattern is $0$, no neuron of the block has an input weight, so all its neurons tie and
+may be ordered freely. Since the block contains a nonempty (bias-only) neuron, it can be put
+last. In both cases the order still satisfies the lexicographic constraints.
+
+The constraint requiring every neuron of a block to be nonempty does not depend on the order,
+so it holds whenever the block contains no empty neuron.
+\end{proof}
+
+\noindent\emph{Remark.} The constraints are placed on the \emph{last} neuron of a block on
+purpose. The lexicographic constraints sort neurons without input weights, including empty
+ones, to the \emph{front} of each block. Requiring the \emph{first} neuron to be nonempty would
+therefore conflict with them. It would exclude every representation in which a block holds an
+empty neuron together with a nonempty neuron that has input weights. Combined with the
+constraints on whole blocks, this can exclude an optimal network from every subproblem. For
+example, with $K=5$, a network with one nonempty neuron of each sign and three empty neurons
+is then infeasible in $\mathcal{P}(1),\dots,\mathcal{P}(4)$.
+
+The proof of the proposition would then cite the lemma explicitly, for example:
+
+
+\begin{proof}
+Represent $f$ in $\mathcal{P}(c)$ by moving its empty neurons between the blocks (fact~1).
+Each block contains a nonempty neuron, since $n_-\ge1$ and $n_+\ge1$. By
+Lemma~\ref{lem:lex}, the neurons can be ordered so that the lexicographic constraints and the
+constraints on the last neuron of each block hold together. It remains to check the
+constraints on whole blocks, \eqref{eq:neg-all} and \eqref{eq:pos-all}. By the lemma they hold
+whenever the block concerned contains no empty neuron.
+\begin{itemize}
+\item If $\mathcal{P}(c)$ has more negative output weights, \eqref{eq:neg-all} applies only if
+  $c-1$ was solved before $c$. Since $c$ is the first subproblem of the range to be solved,
+  this forces $c=n_-$, so the negative block has no empty neuron.
+\item If it has more positive output weights, symmetrically, \eqref{eq:pos-all} applies only
+  if $c=n_-+e$, so the positive block has no empty neuron.
+\item If the numbers are equal, only the constraints on the last neurons apply.
+\end{itemize}
+With $t_{ij}=1$ exactly for the nonzero parameters of $f$, the objective equals the number of
+nonzeros of $f$. Hence no optimal network is lost.
+\end{proof}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%% CHAPTER 5 %%%%%%%%%%%%%%%%
@@ -888,23 +1144,23 @@ Thiago: the performance profiles below are based on the same instances used for 
 I have included a collection of scatter plots atop them.
 
 \begin{figure}
-%\includegraphics[width=\textwidth]{scatter_plots_MILP1_MILP4.eps}
+\includegraphics[width=\textwidth]{scatter_plots_MILP1_MILP5b.eps}
 \caption{Scatter plots comparing runtime (top) and solution value (bottom).} \label{fig:scatter}
 \end{figure}
 
 
 \begin{figure}
-%\includegraphics[width=\textwidth]{performance_profile_N10_K5.eps}
+\includegraphics[width=\textwidth]{performance_profile_N10_K5.eps}
 \caption{$N=10, K=5$.} \label{fig:n10_k5}
 \end{figure}
 
 \begin{figure}
-%\includegraphics[width=\textwidth]{performance_profile_N10_K10.eps}
+\includegraphics[width=\textwidth]{performance_profile_N10_K10.eps}
 \caption{$N=10, K=10$.} \label{fig:n10_k10}
 \end{figure}
 
 \begin{figure}
-%\includegraphics[width=\textwidth]{performance_profile_N20_K5.eps}
+\includegraphics[width=\textwidth]{performance_profile_N20_K5.eps}
 \caption{$N=20, K=5$.} \label{fig:n20_k5}
 \end{figure}
 
@@ -1164,5 +1420,6 @@ objective value.\qed
 
 
 \end{document}
+
 
 
