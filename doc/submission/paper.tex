@@ -553,12 +553,12 @@ The \emph{orbit} of $S$ is the set $\mathcal O(S)=\{\pi\cdot S:\pi\in\mathfrak S
 In this work, we break the symmetry in two stages while retaining at least one representative solution from each of the feasible region's orbits. First, we enumerate output-sign patterns according to the number of negative output weights.  The enumeration has a significant side benefit of linearizing the data-fit constraints~\eqref{eq:milp1-fit} in~\eqref{eq:milp1-obj}.  Second, within each sign group, we order the neurons by their incoming-weight indicators.  We break this permutation symmetry by ordering the columns lexicographically, a standard symmetry-handling technique~\cite{vanDoornmalenHojny2025}.
 
 \paragraph{Output-sign patterns.}
-For any solution $S$, let $K^{-}$ denote the number of its negative output weights, and $K^{+}=K-K^{-}$ denote the number of positive output weights.   Since every permutation orbit has a representative with the $K^-$ negative signs first, to solve~\ref{eq:milp1-obj}, it suffices to solve $K-1$ subproblems, which we call $\mathcal{P}(K^-)$, for $1 \leq K^- \leq K-1.$  In these subproblems, we define the sign groups $G^- := \{1, \ldots K^-\}$ and $G^+ := \{ K+1, \ldots, K\}$.
+For any solution $S$, let $K^{-}$ denote the number of its negative output weights, and $K^{+}=K-K^{-}$ denote the number of positive output weights.   Since every permutation orbit has a representative with the $K^-$ negative signs first, to solve~\ref{eq:milp1-obj}, it suffices to solve $K-1$ subproblems, which we call $\mathcal{P}(K^-)$, for $1 \leq K^- \leq K-1.$  In these subproblems, we define the sign groups $G^- := \{1,\ldots,K^-\}$ and $G^+ := \{K^-+1,\ldots,K\}$.
 
 This approach has many computational advantages.  First, it reduces the number of symmetric solutions.  Once the sign groups are fixed, the remaining hidden-neuron permutations form the subgroup
 $\mathfrak S_{K^{-}}\times\mathfrak S_{K^{+}}$, which permutes the $K^{-}$
 negative-sign neurons and the $K^{+}$ positive-sign neurons independently.
-A second significant benefit is that once the sign groups are fixed, the nonlinear fitting equations~\eqref{eq:minlp1-fit} become \emph{linear} in the neuron output activation weight $p_k$, so the linearization constraints~\eqref{eq:milp1-mc-1} and~\eqref{eq:milp1-mc-2} can be removed.  The fitting constraint for sample $n \in [N]$ from subproblem ${\mathcal P}(K^)$ becomes the linear equation
+A second significant benefit is that once the sign groups are fixed, the nonlinear fitting equations~\eqref{eq:minlp1-fit} become \emph{linear} in the neuron output activation weight $p_k$, so the linearization constraints~\eqref{eq:milp1-mc-1} and~\eqref{eq:milp1-mc-2} can be removed.  The fitting constraint for sample $n \in [N]$ from subproblem $\mathcal P(K^-)$ becomes the linear equation
 \[
 \sum_{k\in G^+}p_k^n-\sum_{k\in G^-}p_k^n=y^n.
 \]
@@ -624,24 +624,14 @@ to
   \label{eq:ms-last}
 \end{equation}
 
-\paragraph{Balancing empty neurons between sign groups}
+\paragraph{Balancing empty neurons between sign groups.}
 
-An \emph{empty} neuron ($s_k=0$) contributes zero to the network
-output for either choice of its output sign. We choose the signs of
-empty neurons to minimize $|K^--K^+|$, breaking ties in favor of
-fewer negative signs. This convention preserves the minimum sparsity
-cost over all sign patterns, although it may change the optimum of
-an individual subproblem.
+An \emph{empty} neuron ($s_k=0$) contributes zero to the network output for either choice of its output sign.  By symmetry, we choose the signs of empty neurons to minimize $|K^- - K^+|$, breaking ties in favor of fewer negative signs. This convention preserves the minimum sparsity cost over all sigm patterns.
 
-Let $\bar K=\lfloor K/2\rfloor$. If $K^-<\bar K$, every neuron in
-$G^+$ must be nonempty. If $K^->\bar K$, every neuron in $G^-$ must
-be nonempty. Otherwise an empty neuron in the larger group would
-allow us to reduce the imbalance or, when $K$ is odd and
-$K^-=\bar K+1$, to break the tie in favor of $\bar K$ negative signs.
-Combining this observation with~\eqref{eq:ms-last}, we require a
-selected coefficient at each position in
+Let $\bar K=\lfloor K/2\rfloor$.  Under this convention, if $K^- < \bar K$, then every neuron in $G^+$ must be nonempty.  Simiarly, if $K^- > \bar K$, then every neuron in $G^-$ must be nonempty.  If not, an empty neuron in the larger group would
+allow us to reduce the imbalance or break the tie in favor of $\bar K$ negative signs.  For a fixed subproblem $\mathcal P(K^-)$, let $\mathcal{R}$ denote the set of neurons required to be nonempty. Define the set 
 \begin{equation}
-  J(K^-)=
+  \mathcal{R}=
   \begin{cases}
     \{K^-\}\cup G^+ & K^-<\bar K,\\
     \{K^-,K\}       & K^-=\bar K,\\
@@ -649,46 +639,33 @@ selected coefficient at each position in
   \end{cases}
   \label{eq:ms-positions}
 \end{equation}
-Since $z_k^n\le1$, the bound $s_k\ge1$ implies all $N$ activation
-links for neuron $k$. Thus we impose
+Combining the balancing convention with inequalities~\eqref{eq:thiago-trick} and~\eqref{eq:ms-groups} gives the inequalities 
 \begin{equation}
-  s_k\ge1\quad(k\in J(K^-)),\qquad
-  s_k\ge z_k^n\quad(k\in[K]\setminus J(K^-),\ n\in[N]).
+  s_k\ge1\quad(k\in\mathcal{R}),\qquad
+  s_k\ge z_k^n\quad(k\in[K]\setminus\mathcal{R},\ n\in[N]).
   \label{eq:ms-combined}
 \end{equation}
-
 In our implementation, we solve $\mathcal P(\bar K)$ first.  In this subproblem, ~\eqref{eq:ms-combined} requires a selection at just two positions, which may help us find a sparse network early.  We can use the value of this feasible solution to fathom nodes at the remaining subproblems.  After solving $\mathcal P(\bar K)$ , we proceed
 outward in the order $\bar K+1,\bar K-1,\bar K+2,\bar K-2,\ldots$.
 
-Substituting the support counts and lexicographic codes gives the
-following formulation of $\mathcal P(K^-)$.
-\begin{equation}
-\label{eq:fixed-sign-substituted}
-\begin{alignedat}{2}
- \min_{w,p,q,z,t}\quad
-    & \sum_{k=1}^K\sum_{i=0}^d t_{ik} \\
- \text{s.t.}\quad
-    & \sum_{i=0}^d x_i^n w_{ik}=p_k^n-q_k^n
-       &&\quad n\in[N],\ k\in[K],\\
-    & 0\le p_k^n\le M^n z_k^n,\quad
-      0\le q_k^n\le M^n(1-z_k^n)
-       &&\quad n\in[N],\ k\in[K],\\
-    & \sum_{k=K^-+1}^{K}p_k^n-\sum_{k=1}^{K^-}p_k^n=y^n
-       &&\quad n\in[N],\\
-    & -\overline w_i t_{ik}\le w_{ik}\le\overline w_i t_{ik}
-       &&\quad i\in I,\ k\in[K],\\
-    & \sum_{i=1}^d 2^{i-1}(t_{ik}-t_{i,k+1})\le0
-       &&\quad k\in[K-1]\setminus\{K^-\},\\
-    & \sum_{i=0}^d t_{ik}\ge1
-       &&\quad k\in J(K^-),\\
-    & \sum_{i=0}^d t_{ik}\ge z_k^n
-       &&\quad n\in[N],\ k\in[K]\setminus J(K^-),\\
-    & t_{ik}\in\{0,1\}
-       &&\quad i\in I,\ k\in[K],\\
-    & z_k^n\in\{0,1\}
-       &&\quad n\in[N],\ k\in[K].
-\end{alignedat}
-\end{equation}
+Substituting the support count variables $s_k$ and lexicographic code variables $L_k$ gives the following formulation of $\mathcal P(K^-)$ that includes our symmetry-strengthened inequalities.
+
+\begin{subequations}
+\label{eq:milp}
+\begin{align}
+  \min_{\textcolor{red}{(w,p,q,z,t)} \in \mathcal{B}} \quad
+    & \sum_{i=0}^{d}\sum_{k=1}^{K} \textcolor{red}{t_{ik}}
+      \label{eq:milp-pk-obj} \tag{$\mathcal P(K^-)$}\\[4pt]
+  \text{s.t.} \quad & \sum_{i=0}^{d} \textcolor{red}{w_{ik}}\,\textcolor{black}{x_i^n} = \textcolor{red}{p_k^n} - \textcolor{red}{q_k^n} && \forall\,n\in[N],k\in[K] \label{eq:milp-pk-split} \\
+  & \textcolor{red}{p_k^n} \le M_k^n \textcolor{red}{z_k^n},\quad \textcolor{red}{q_k^n} \le M_k^n(1 - \textcolor{red}{z_k^n}) && \forall\,n\in[N],k\in[K] \label{eq:milp-pk-bigM} \\
+  &  \sum_{k=G^+} \textcolor{red}{p_k^n} - \sum_{k \in G^-} \textcolor{red}{p_k^n} = y^n && \forall n\in[N]\\
+    & -\overline{w}_{ik}\,\textcolor{red}{t_{ik}} \le \textcolor{red}{w_{ik}} \le \overline{w}_{ik}\,\textcolor{red}{t_{ik}}, && \forall\,i\in \{0,\ldots,d\},k\in[K] \label{eq:milp-pk-ind}\\
+  & \sum_{i=1}^d 2^{i-1} (\textcolor{red}{t_{ik}} - \textcolor{red}{t_{i,k+1}}) \le 0
+       && \forall k \in [K-1] \setminus\{K^-\}\\
+  & \sum_{i=0}^d \textcolor{red}{t_{ik}} \ge 1 && \forall k \in \mathcal{R}\\
+  & \sum_{i=0}^d \textcolor{red}{t_{ik}} \ge \textcolor{red}{z_k^n} && \forall n \in [N],\ k \in [K] \setminus \mathcal{R}.
+\end{align}
+\end{subequations}
 
 % {\bf Jeff left off here}
 
@@ -891,7 +868,7 @@ I have included a collection of scatter plots atop them.
 \begin{figure}
 %\includegraphics[width=\textwidth]{scatter_plots_MILP1_MILP5b.eps}
 \caption{Scatter plots comparing runtime (top) and solution value (bottom).} \label{fig:scatter}
-\end{figure}
+\end{figure} 
 
 
 \begin{figure}
