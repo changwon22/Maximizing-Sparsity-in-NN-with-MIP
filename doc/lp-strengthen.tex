@@ -7,6 +7,7 @@
 \usepackage[hidelinks]{hyperref}
 
 \newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
 \DeclareMathOperator{\ReLU}{ReLU}
 
 \title{Strengthening the LP Relaxation of Sparse ReLU Network Models}
@@ -248,6 +249,335 @@ If $M_n=0$ and $y^n\ne0$, the bounded model is infeasible. The
 unrounded bound is already implied by the LP constraints; rounding is
 what can strengthen the relaxation.
 
+
+
+
+\subsection*{Nonempty-neuron constraints of MILP5b - FIRST VERSION; PROBABLY NOT NICE}
+
+\paragraph{Setting.}
+The network is $f(x)=\sum_{j=1}^{K} v_j\,\mathrm{ReLU}(w_j^\top x+b_j)$ with $v_j\in\{-1,+1\}$.
+The enumeration solves one subproblem $\mathcal{P}(K^{-})$ for each $K^{-}\in\{0,\dots,K\}$, the number
+of output weights equal to $-1$. In $\mathcal{P}(K^{-})$, the output weights are fixed to
+\[
+  v_1=\dots=v_{K^{-}}=-1, \qquad v_{K^{-}+1}=\dots=v_K=+1 ,
+\]
+so neurons $1,\dots,K^{-}$ form the \emph{negative block} and neurons $K^{-}+1,\dots,K$ the
+\emph{positive block}. For each neuron $j$, the binaries $t_{ij}$, $i=1,\dots,d$, indicate a
+nonzero input weight ($|w_{ij}|\le B\,t_{ij}$), and $t_{d+1,j}$ indicates a nonzero bias. The
+objective is $\min\sum_{j}\sum_{i=1}^{d+1} t_{ij}$. Within each block, the lexicographic
+symmetry-breaking constraints of MILP3 order the neurons by their weight pattern:
+\[
+  L_j=\sum_{i=1}^{d} 2^{\,i-1} t_{ij},\qquad
+  L_j\le L_{j+1}\ \text{ for } 1\le j<K^{-} \text{ and for } K^{-}<j<K .
+\]
+Neurons without input weights therefore have $L_j=0$ and come first in their block. The
+\emph{last} neuron of a block, $j=K^{-}$ or $j=K$, has the largest $L_j$. We write
+\[
+  s_j=\sum_{i=1}^{d+1} t_{ij}\qquad\text{(weights and bias),}
+\]
+and call neuron $j$ \emph{empty} if all its parameters are zero, and \emph{nonempty} otherwise.
+The subproblems are solved in a fixed order, starting from $K^{-}=\lfloor K/2\rfloor$ and moving
+outward ($\lfloor K/2\rfloor,\ \lfloor K/2\rfloor+1,\ \lfloor K/2\rfloor-1,\dots$). Let
+$\mathcal{T}_{K^{-}}$ be the set of subproblems solved to completion before $\mathcal{P}(K^{-})$.
+
+\paragraph{Constraints.}
+If the training sample contains both labels, MILP5b adds to $\mathcal{P}(K^{-})$:
+\begin{align}
+  &\text{if } K^{-}>K^{+}: &
+  &s_K\ge 1 \ \ (K^{-}<K), &
+  &\begin{cases}
+     s_j\ge 1\ \ \forall j\le K^{-}, & K^{-}-1\in\mathcal{T}_{K^{-}},\\
+     s_{K^{-}}\ge 1, & \text{otherwise};
+   \end{cases} \label{eq:most-neg}\\
+  &\text{if } K^{-}<K^{+}: &
+  &s_{K^{-}}\ge 1 \ \ (K^{-}\ge 1), &
+  &\begin{cases}
+     s_j\ge 1\ \ \forall j\ge K^{-}+1, & K^{-}+1\in\mathcal{T}_{K^{-}},\\
+     s_K\ge 1, & \text{otherwise};
+   \end{cases} \label{eq:most-pos}\\
+  &\text{if } K^{-}=K^{+}: &
+  &s_{K^{-}}\ge 1, & &s_K\ge 1. \label{eq:tie-first}
+\end{align}
+If the sample has a single label, no constraint is added.
+In words, the \emph{last} neuron of each block is nonempty, and a whole block must be nonempty
+once the neighboring subproblem it would otherwise duplicate has already been solved: the
+negative block when $K^{-}>K^{+}$, the positive block when $K^{-}<K^{+}$.
+
+\paragraph{Two facts.}
+\begin{enumerate}
+\item \emph{Relabeling.} An empty neuron contributes $v_j\,\mathrm{ReLU}(0)=0$ whatever $v_j$
+  is. Moving it from one block to the other therefore leaves $f$ and its number of nonzeros
+  unchanged. Consider a network with $n_-$ nonempty neurons of output weight $-1$, $n_+$
+  nonempty neurons of output weight $+1$ and $e=K-n_--n_+$ empty neurons. It can be
+  represented in every subproblem $\mathcal{P}(K^{-})$ with $K^{-}\in[\,n_-,\ n_-+e\,]$: the empty
+  neurons are split between the blocks, and nothing else changes.
+\item \emph{A nonempty neuron can be last.} If the sample contains both labels, the network
+  must output a negative and a positive value, so $n_-\ge 1$ and $n_+\ge 1$. Within a block,
+  if some neuron has a nonzero input weight, the last neuron does, because $L$ is
+  nondecreasing. Otherwise every neuron of the block has $L_j=0$; the lexicographic
+  constraints do not order them, and a nonempty (bias-only) neuron can be placed last.
+  In both cases $s_{K^{-}}\ge1$ and $s_K\ge1$ hold. (With a single label, $f$ may be
+  constant and one block may contain only empty neurons, so the constraints are omitted.)
+\end{enumerate}
+
+\begin{proposition}[Exactness]
+Let $f$ fit a sample containing both labels, with $n_-$, $n_+$ and $e$ as above. Let $c$ be the
+subproblem in $[\,n_-,\ n_-+e\,]$ that is solved first. Then $f$ is feasible for $\mathcal{P}(c)$
+under \eqref{eq:most-neg}--\eqref{eq:tie-first}, with $t_{ij}$ equal to the indicator of its nonzero
+parameters. Hence the optimal value over all subproblems equals that of MILP4. This holds
+for any order of the subproblems.
+\end{proposition}
+
+\begin{proof}
+By fact~2, the constraints on the last neurons hold in every representation of $f$, so only
+the ``whole block'' constraints can exclude it.
+\begin{itemize}
+\item If $2c>K$, the negative block must be entirely nonempty only when $c-1\in\mathcal{T}_c$.
+  Since $c$ is the first subproblem of $[\,n_-,n_-+e\,]$ to be solved, this is possible only
+  if $c-1<n_-$, that is, $c=n_-$. Then the negative block contains no empty neuron.
+\item If $2c<K$, symmetrically, the positive block must be entirely nonempty only when
+  $c=n_-+e$, and then it contains no empty neuron.
+\item If $2c=K$, only the constraints on the last neurons apply.
+\end{itemize}
+Choosing $t_{ij}$ as the support of $f$ satisfies $|w_{ij}|\le Bt_{ij}$, so the objective of this
+solution in $\mathcal{P}(c)$ equals the number of nonzeros of $f$. The constraints only remove
+solutions, so no subproblem can do better than MILP4.
+\end{proof}
+
+\paragraph{How repeated solutions are avoided.}
+Without these constraints, a network with $e$ empty neurons is feasible in all $e+1$
+subproblems $\mathcal{P}(n_-),\dots,\mathcal{P}(n_-+e)$. Each of them would explore it, and the
+search regions around it, again. The cutoff only discards such a solution once it has been
+found. It does not prevent the branch-and-bound from searching the region that contains it.
+In MILP5b, every later subproblem in this range excludes the network:
+\begin{itemize}
+\item In $\mathcal{P}(K^{-})$ with $K^{-}>c$, at least one negative-block neuron is empty, and the
+  network can be moved to $\mathcal{P}(K^{-}-1)$. With the outward order, $K^{-}>K^{+}$ and
+  $K^{-}-1\in\mathcal{T}_{K^{-}}$, so \eqref{eq:most-neg} requires every negative-block neuron to be
+  nonempty and cuts it off.
+\item In $\mathcal{P}(K^{-})$ with $K^{-}<c$, symmetrically, at least one positive-block neuron is
+  empty, $K^{-}<K^{+}$ and $K^{-}+1\in\mathcal{T}_{K^{-}}$, so \eqref{eq:most-pos} cuts it off.
+\end{itemize}
+Each network is therefore feasible in exactly one subproblem: the first one in which it can
+be represented, which is the one closest to $K/2$. This is unique up to reordering neurons
+that tie in the lexicographic order. Good solutions thus appear in the first subproblems
+solved, and the later ones only need to search for networks that were not representable
+earlier.
+
+MILP5a instead always requires the whole negative block to be nonempty. It keeps only the
+representation $K^{-}=n_-$, which can come late in the order. MILP5b keeps the representation
+that comes first.
+
+\subsection*{Nonempty-neuron constraints of MILP5b - SECOND VERSION}
+
+\paragraph{Setting.}
+The network is $f(x)=\sum_{j=1}^{K} v_j\,\mathrm{ReLU}(w_j^\top x+b_j)$ with $v_j\in\{-1,+1\}$.
+The enumeration solves one subproblem $\mathcal{P}(K^{-})$ for each $K^{-}\in\{0,\dots,K\}$, where $K^{-}$ is
+the number of negative output weights. In $\mathcal{P}(K^{-})$ the output weights are fixed to
+\[
+  v_1=\dots=v_{K^{-}}=-1, \qquad v_{K^{-}+1}=\dots=v_K=+1 ,
+\]
+so neurons $1,\dots,K^{-}$ form the \emph{negative block}, with $K^{-}$ neurons, and neurons
+$K^{-}+1,\dots,K$ form the \emph{positive block}, with $K^{+}$ neurons.
+
+For each neuron $j$, the binaries $t_{ij}$, $i=1,\dots,d$, indicate a nonzero input weight
+($|w_{ij}|\le B\,t_{ij}$), and $t_{d+1,j}$ indicates a nonzero bias ($|b_j|\le B\,t_{d+1,j}$).
+The objective is $\min\sum_{j=1}^{K}\sum_{i=1}^{d+1} t_{ij}$. A neuron is \emph{empty} if all
+its parameters are zero, and \emph{nonempty} otherwise.
+
+Within each block, the lexicographic symmetry-breaking constraints of MILP3 order the neurons
+by their pattern of nonzero input weights:
+\[
+  \sum_{i=1}^{d} 2^{\,i-1} t_{ij}\ \le\ \sum_{i=1}^{d} 2^{\,i-1} t_{i,j+1}
+  \qquad\text{for } 1\le j<K^{-} \text{ and for } K^{-}<j<K .
+\]
+Neurons without input weights therefore come first in their block. The \emph{last} neuron of
+a block (neuron $K^{-}$ in the negative block, neuron $K$ in the positive block) has the largest
+pattern.
+
+The subproblems are solved in a fixed order. The first is $K^{-}=\lfloor K/2\rfloor$, which has
+equal numbers of negative and positive output weights when $K$ is even. The order then moves
+outward ($\lfloor K/2\rfloor,\ \lfloor K/2\rfloor+1,\ \lfloor K/2\rfloor-1,\dots$). Let
+$\mathcal{T}_{K^{-}}$ be the set of subproblems solved to completion before $\mathcal{P}(K^{-})$.
+
+\paragraph{Constraints.}
+The constraints are added only if the training sample contains both labels. Each one requires
+a neuron $j$ to have at least one nonzero parameter (input weight or bias):
+\begin{equation}
+  \sum_{i=1}^{d+1} t_{ij}\ \ge\ 1 . \label{eq:nonempty}
+\end{equation}
+Which neurons receive \eqref{eq:nonempty} depends on whether $\mathcal{P}(K^{-})$ has more
+negative or more positive output weights.
+
+\smallskip\noindent
+\emph{More negative than positive output weights} ($K^{-}>K^{+}$):
+\begin{align}
+  &\sum_{i=1}^{d+1} t_{iK}\ \ge\ 1
+    && \text{(the last positive neuron, if } K^{+}\ge1\text{)}, \label{eq:neg-pos}\\
+  &\sum_{i=1}^{d+1} t_{ij}\ \ge\ 1\quad \forall\, j=1,\dots,K^{-}
+    && \text{if } K^{-}-1\in\mathcal{T}_{K^{-}} \text{ (every negative neuron)}, \label{eq:neg-all}\\
+  &\sum_{i=1}^{d+1} t_{i,K^{-}}\ \ge\ 1
+    && \text{otherwise (the last negative neuron).} \label{eq:neg-last}
+\end{align}
+
+\noindent
+\emph{More positive than negative output weights} ($K^{+}>K^{-}$):
+\begin{align}
+  &\sum_{i=1}^{d+1} t_{i,K^{-}}\ \ge\ 1
+    && \text{(the last negative neuron, if } K^{-}\ge1\text{)}, \label{eq:pos-neg}\\
+  &\sum_{i=1}^{d+1} t_{ij}\ \ge\ 1\quad \forall\, j=K^{-}+1,\dots,K
+    && \text{if } K^{-}+1\in\mathcal{T}_{K^{-}} \text{ (every positive neuron)}, \label{eq:pos-all}\\
+  &\sum_{i=1}^{d+1} t_{iK}\ \ge\ 1
+    && \text{otherwise (the last positive neuron).} \label{eq:pos-last}
+\end{align}
+
+\noindent
+\emph{Equal numbers of negative and positive output weights} ($K^{-}=K^{+}$, only for even $K$):
+\begin{equation}
+  \sum_{i=1}^{d+1} t_{i,K^{-}}\ \ge\ 1, \qquad \sum_{i=1}^{d+1} t_{iK}\ \ge\ 1
+  \qquad \text{(the last neuron of each block).} \label{eq:tie}
+\end{equation}
+
+So the last neuron of each block is always nonempty. The \emph{larger} block must be entirely
+nonempty once the subproblem with one neuron fewer in that block has been solved. That
+subproblem is $\mathcal{P}(K^{-}-1)$ when the negative block is larger, and $\mathcal{P}(K^{-}+1)$ when
+the positive block is larger.
+
+\paragraph{Two facts.}
+\begin{enumerate}
+\item \emph{Relabeling.} An empty neuron contributes $v_j\,\mathrm{ReLU}(0)=0$ whatever its output
+  weight. Moving it from one block to the other therefore leaves $f$ and its number of
+  nonzeros unchanged. Consider a network with $n_-$ nonempty neurons of output weight $-1$,
+  $n_+$ nonempty neurons of output weight $+1$ and $e=K-n_--n_+$ empty neurons. It can be
+  represented in every subproblem $\mathcal{P}(K^{-})$ with $n_-\le K^{-}\le n_-+e$, by splitting the
+  empty neurons between the blocks.
+\item \emph{A nonempty neuron can be last.} If the sample contains both labels, $f$ must take a
+  negative and a positive value, so $n_-\ge 1$ and $n_+\ge 1$. Within a block, if some neuron
+  has a nonzero input weight, the last neuron does, because the patterns are nondecreasing.
+  Otherwise no neuron of the block has input weights; the lexicographic constraints then do
+  not order them, and a nonempty (bias-only) neuron can be placed last. In both cases
+  \eqref{eq:neg-pos}, \eqref{eq:neg-last}, \eqref{eq:pos-neg}, \eqref{eq:pos-last} and
+  \eqref{eq:tie} hold. With a single label, $f$ may be constant and one block may contain only
+  empty neurons, so no constraint is added.
+\end{enumerate}
+
+\begin{proposition}[Exactness]
+Let $f$ fit a sample containing both labels, with $n_-$, $n_+$ and $e$ as above, and let $c$ be
+the subproblem with $n_-\le c\le n_-+e$ that is solved first. Then $f$ is feasible for
+$\mathcal{P}(c)$ with all the constraints above, with $t_{ij}=1$ exactly for its nonzero
+parameters. Hence the optimal value over all subproblems equals that of MILP4. This holds
+for any order of the subproblems.
+\end{proposition}
+
+\begin{proof}
+By fact~2, the constraints on the last neurons hold in every representation of $f$. Only
+\eqref{eq:neg-all} and \eqref{eq:pos-all} can exclude it.
+\begin{itemize}
+\item If $\mathcal{P}(c)$ has more negative output weights, \eqref{eq:neg-all} applies only if
+  $c-1$ was solved before $c$. Since $c$ is the first subproblem of the range to be solved,
+  this means $c-1$ lies outside the range, so $c=n_-$. Then the negative block contains no
+  empty neuron and \eqref{eq:neg-all} holds.
+\item If $\mathcal{P}(c)$ has more positive output weights, symmetrically, \eqref{eq:pos-all}
+  applies only if $c=n_-+e$, and then the positive block contains no empty neuron.
+\item If the numbers are equal, only \eqref{eq:tie} applies.
+\end{itemize}
+Setting $t_{ij}=1$ exactly for the nonzero parameters of $f$ satisfies $|w_{ij}|\le Bt_{ij}$ and
+$|b_j|\le Bt_{d+1,j}$. The objective of this solution therefore equals the number of nonzeros of
+$f$. The constraints only remove solutions, so no subproblem can do better than MILP4.
+\end{proof}
+
+\paragraph{How repeated solutions are avoided.}
+Without these constraints, a network with $e$ empty neurons is feasible in all $e+1$
+subproblems $\mathcal{P}(n_-),\dots,\mathcal{P}(n_-+e)$, which would each explore it, and the
+regions around it, again. The cutoff only discards such a solution after it is found. It does
+not keep the branch-and-bound from searching the region that contains it. In MILP5b, every
+subproblem of the range other than the first one solved excludes the network:
+\begin{itemize}
+\item A subproblem $\mathcal{P}(K^{-})$ with $K^{-}>c$ has more negative output weights than
+  $\mathcal{P}(c)$. In the outward order, it also has more negative than positive output
+  weights, and $\mathcal{P}(K^{-}-1)$ was solved before it. Its negative block contains at least
+  one empty neuron, which could be moved to the positive block to obtain $\mathcal{P}(K^{-}-1)$.
+  Constraint \eqref{eq:neg-all} requires every negative neuron to be nonempty, so the network
+  is cut off.
+\item A subproblem $\mathcal{P}(K^{-})$ with $K^{-}<c$ has more positive output weights than
+  $\mathcal{P}(c)$. In the outward order, it also has more positive than negative output
+  weights, and $\mathcal{P}(K^{-}+1)$ was solved before it. Its positive block contains an empty
+  neuron, and \eqref{eq:pos-all} cuts the network off.
+\end{itemize}
+Each network is therefore feasible in exactly one subproblem: the first one in which it can be
+represented, which is the one closest to equal numbers of negative and positive output
+weights. This is unique up to reordering neurons that tie in the lexicographic order.
+Good solutions thus appear in the first subproblems solved, and the later ones only search
+for networks that could not be represented earlier.
+
+MILP5a instead always requires every negative neuron to be nonempty. It keeps only the
+representation $K^{-}=n_-$, in which all empty neurons have positive output weight; that
+subproblem can come late in the order. MILP5b keeps the representation that comes first.
+
+\begin{lemma}[Compatibility with the lexicographic constraints]
+\label{lem:lex}
+Fix a subproblem $\mathcal{P}(K^{-})$ and an assignment of the $K$ neurons of $f$ to its two blocks,
+with $K^{-}$ neurons in the negative block and $K^{+}$ in the positive block, and set $t_{ij}=1$
+exactly for the nonzero parameters of $f$. Suppose each block contains at least one nonempty
+neuron. Then the neurons of each block can be ordered so that
+\begin{enumerate}
+\item the lexicographic constraints of MILP3 hold, and
+\item the last neuron of each block is nonempty.
+\end{enumerate}
+If, in addition, a block contains no empty neuron, then the constraint requiring every neuron of
+that block to be nonempty also holds, for any order.
+\end{lemma}
+
+\begin{proof}
+Let $P_j=\sum_{i=1}^{d} 2^{\,i-1}t_{ij}$ be the weight pattern of neuron $j$. The lexicographic
+constraints require $P_j$ to be nondecreasing within each block. They fix the relative order of
+two neurons only when their patterns differ; neurons with equal patterns may appear in any
+order. Sorting each block by $P_j$ therefore always satisfies the lexicographic constraints,
+whichever neurons the block contains. This covers the representations obtained by moving
+empty neurons between blocks (fact~1).
+
+For the last neuron, take a block in sorted order. If its largest pattern is positive, every
+neuron with that pattern has an input weight and is nonempty, and one of them is last. If its
+largest pattern is $0$, no neuron of the block has an input weight, so all its neurons tie and
+may be ordered freely. Since the block contains a nonempty (bias-only) neuron, it can be put
+last. In both cases the order still satisfies the lexicographic constraints.
+
+The constraint requiring every neuron of a block to be nonempty does not depend on the order,
+so it holds whenever the block contains no empty neuron.
+\end{proof}
+
+\noindent\emph{Remark.} The constraints are placed on the \emph{last} neuron of a block on
+purpose. The lexicographic constraints sort neurons without input weights, including empty
+ones, to the \emph{front} of each block. Requiring the \emph{first} neuron to be nonempty would
+therefore conflict with them. It would exclude every representation in which a block holds an
+empty neuron together with a nonempty neuron that has input weights. Combined with the
+constraints on whole blocks, this can exclude an optimal network from every subproblem. For
+example, with $K=5$, a network with one nonempty neuron of each sign and three empty neurons
+is then infeasible in $\mathcal{P}(1),\dots,\mathcal{P}(4)$.
+
+The proof of the proposition would then cite the lemma explicitly, for example:
+
+
+\begin{proof}
+Represent $f$ in $\mathcal{P}(c)$ by moving its empty neurons between the blocks (fact~1).
+Each block contains a nonempty neuron, since $n_-\ge1$ and $n_+\ge1$. By
+Lemma~\ref{lem:lex}, the neurons can be ordered so that the lexicographic constraints and the
+constraints on the last neuron of each block hold together. It remains to check the
+constraints on whole blocks, \eqref{eq:neg-all} and \eqref{eq:pos-all}. By the lemma they hold
+whenever the block concerned contains no empty neuron.
+\begin{itemize}
+\item If $\mathcal{P}(c)$ has more negative output weights, \eqref{eq:neg-all} applies only if
+  $c-1$ was solved before $c$. Since $c$ is the first subproblem of the range to be solved,
+  this forces $c=n_-$, so the negative block has no empty neuron.
+\item If it has more positive output weights, symmetrically, \eqref{eq:pos-all} applies only
+  if $c=n_-+e$, so the positive block has no empty neuron.
+\item If the numbers are equal, only the constraints on the last neurons apply.
+\end{itemize}
+With $t_{ij}=1$ exactly for the nonzero parameters of $f$, the objective equals the number of
+nonzeros of $f$. Hence no optimal network is lost.
+\end{proof}
+
+
 \section{Strengthening within ordered sign blocks}
 \label{sec:ordered-blocks}
 
@@ -260,9 +590,9 @@ contribute, and fitting the negative target requires a negative-sign
 neuron to contribute. Thus at least two hidden neurons, one of each
 sign, must have a nonzero feature weight or bias. Write
 \[
-  \tau_j=\sum_{i=1}^{d+1}t_{ij}.
+  s_j=\sum_{i=1}^{d+1}t_{ij}.
 \]
-Manuscript equation (16) is $\tau_j\ge1$. It requires a selected
+Manuscript equation (16) is $s_j\ge1$. It requires a selected
 coefficient at a specified neuron $j$. To see which neurons we can
 specify, take the indicators to be the support of the weights and
 biases, so their sum gives the sparsity cost of the network.
@@ -287,7 +617,7 @@ same sparsity cost. Changing an empty positive neuron to negative moves
 it to $\mathcal P(k+1)$. In both cases we can sort each block again.
 The table gives manuscript equations (17)--(23) for targets of both
 signs. Each entry in the last two columns identifies the neurons on
-which to impose $\tau_j\ge1$. A neighbor counts as solved only if it
+which to impose $s_j\ge1$. A neighbor counts as solved only if it
 was solved to completion before $\mathcal P(k)$ began.
 
 \begin{center}
@@ -337,12 +667,12 @@ feature and may be inactive on sample $n$. This argument applies in
 any ordered sign block, including for data with targets of a single sign.
 
 Taking $\ell=j$ recovers Thiago's original row. Wherever (17)--(23)
-of the manuscript already impose $\tau_j\ge1$, that row follows from
+of the manuscript already impose $s_j\ge1$, that row follows from
 $z_j^n\le1$. The rows for $\ell>j$ can still strengthen the LP there.
 For example, with $d=2$, take feature-indicator pairs in the order
 $(t_1,t_2)$ to be $(1,0)$ at $j$ and $(0,\tfrac12)$ at $\ell$.
 Let their bias indicators be $0$ and $\tfrac12$, respectively. Both
-codes equal one and both $\tau$ values equal one. Thus the ordering,
+codes equal one and both $s$ values equal one. Thus the ordering,
 the nonemptiness rows, and the original linking row at $j$ allow
 $z_j^n=1$. Inequality~\eqref{eq:ordered-activation-link} cuts off that
 fractional assignment because its right-hand side is $\tfrac12$.
@@ -449,5 +779,367 @@ Strong mixed-integer programming formulations for trained neural networks.
 \href{https://doi.org/10.1007/s10107-020-01474-5}
      {doi:10.1007/s10107-020-01474-5}.
 \end{thebibliography}
+
+\clearpage
+\section{Activation linking and symmetry reduction}
+\label{sec:activation-symmetry}
+
+% Manuscript text for the end of Section 4.1, after the normalized MILP.
+% As in the paper, the bias is indexed by 0.
+\paragraph{Linking activations to selected coefficients.}
+After normalizing the output weights to $v_k\in\{-1,+1\}$, write
+$s_k=\sum_{i=0}^d t_{ik}$ for the number of selected incoming
+coefficients of neuron $k$, including its bias $w_{0k}$. The objective
+is $\min\sum_k s_k$. The bounds $|w_{ik}|\le\overline w_{ik}t_{ik}$
+allow a selected coefficient to be zero, but $s_k=0$ forces every
+incoming coefficient to vanish. For such a neuron we may set all its
+activation indicators to zero and assign it either output sign without
+changing the network function or its sparsity.
+
+The first observation allows us to impose
+\begin{equation}
+  s_k\ge z_k^n \qquad (k\in[K],\ n\in[N]).
+  \label{eq:ms-link}
+\end{equation}
+At an integer solution this simply resolves the ambiguity in $z_k^n$
+at zero preactivation when $s_k=0$. For $M_k^n>0$, the LP relaxation
+of the ReLU constraints allows $s_k=0$, $z_k^n=1/2$ and
+$p_k^n=q_k^n=M_k^n/2$. The neuron can thus supply positive output at
+zero cost. Inequality~\eqref{eq:ms-link} rules this out by imposing
+$p_k^n\le M_k^n z_k^n\le M_k^n s_k$.
+
+\paragraph{A lower bound before fixing the signs.}
+Suppose henceforth that $\min_n y^n<0<\max_n y^n$. Since ReLU outputs
+are nonnegative, fitting a positive target requires a contribution
+from a neuron with $v_k=+1$, and fitting a negative target requires
+one with $v_k=-1$. Each of these two distinct neurons must have at
+least one selected coefficient. Hence
+\begin{equation}
+  \sum_{k=1}^K s_k\ge 2.
+  \label{eq:ms-total}
+\end{equation}
+Both~\eqref{eq:ms-link} and~\eqref{eq:ms-total} can be added directly
+to the MILP while the output signs are still decisions. But two
+coefficients selected in a single neuron suffice to
+satisfy~\eqref{eq:ms-total}. Moreover, by permuting neurons we could
+place an unused neuron in any specified position. We next use symmetry
+to specify where the two selections must occur.
+
+% Manuscript text for Section 4.2.
+\subsection{Exploiting neuron permutation symmetry}
+\label{sec:ms-permutation}
+
+Assume the bounds $\overline w_{ik}=\overline w_i$ and $M_k^n=M^n$
+are shared across neurons. Permuting neurons moves their weights,
+biases, and auxiliary variables together and preserves both the
+network function and the objective. We exploit this symmetry first
+to group neurons by output sign and then to order them within groups.
+
+\paragraph{A lower bound for each sign group.}
+Let $K^-$ and $K^+=K-K^-$ denote the numbers of negative and positive
+output weights. Every permutation orbit has a representative with the
+$K^-$ negative signs first. Thus it suffices to solve the $K-1$
+subproblems $\mathcal P(K^-)$, $1\le K^-\le K-1$, with sign groups
+$G^-=\{1,\ldots,K^-\}$ and $G^+=\{K^-+1,\ldots,K\}$.
+Fixing the signs reduces the fitting equations to
+$\sum_{k\in G^+}p_k^n-\sum_{k\in G^-}p_k^n=y^n$ and eliminates the
+product variables $r_k^n$. It also lets us disaggregate
+\eqref{eq:ms-total} into
+\begin{equation}
+  \sum_{k\in G^-} s_k\ge1,\qquad
+  \sum_{k\in G^+} s_k\ge1.
+  \label{eq:ms-groups}
+\end{equation}
+
+\paragraph{A lower bound for a designated neuron.}
+Within each group we order the feature indicators lexicographically
+by imposing
+\[
+  L_k=\sum_{i=1}^d 2^{i-1}t_{ik},\qquad
+  L_k\le L_{k+1}\quad(k\in[K-1]\setminus\{K^-\}).
+\]
+The bias indicator $t_{0k}$ is excluded from the code. If any code
+in a group is positive, the last code is positive. If all codes are
+zero, every neuron in the group ties, and we may place a neuron with
+nonzero bias last. Such a neuron exists because the group must
+contribute to the fit. We can therefore strengthen~\eqref{eq:ms-groups}
+to
+\begin{equation}
+  s_{K^-}\ge1,\qquad s_K\ge1.
+  \label{eq:ms-last}
+\end{equation}
+Ordering by itself leaves the LP optimal value unchanged. Before
+imposing~\eqref{eq:ms-last}, we can sort even a fractional solution
+by its $L_k$ values within each group without changing feasibility or
+cost. The benefit for the LP bound comes from using the order to
+require a selection in a particular column.
+
+% Manuscript text for Section 4.3.
+\subsection{Balancing output-sign groups}
+\label{sec:ms-balance}
+
+An \emph{empty} neuron ($s_k=0$) contributes zero to the network
+output for either choice of its output sign. We choose the signs of
+empty neurons to minimize $|K^--K^+|$, breaking ties in favor of
+fewer negative signs. This convention preserves the minimum sparsity
+cost over all sign patterns, although it may change the optimum of
+an individual subproblem.
+
+Let $\bar K=\lfloor K/2\rfloor$. If $K^-<\bar K$, every neuron in
+$G^+$ must be nonempty. If $K^->\bar K$, every neuron in $G^-$ must
+be nonempty. Otherwise an empty neuron in the larger group would
+allow us to reduce the imbalance or, when $K$ is odd and
+$K^-=\bar K+1$, to break the tie in favor of $\bar K$ negative signs.
+Combining this observation with~\eqref{eq:ms-last}, we require a
+selected coefficient at each position in
+\begin{equation}
+  J(K^-)=
+  \begin{cases}
+    \{K^-\}\cup G^+ & K^-<\bar K,\\
+    \{K^-,K\}       & K^-=\bar K,\\
+    G^-\cup\{K\}    & K^->\bar K.
+  \end{cases}
+  \label{eq:ms-positions}
+\end{equation}
+Since $z_k^n\le1$, the bound $s_k\ge1$ implies all $N$ activation
+links for neuron $k$. Thus we impose
+\begin{equation}
+  s_k\ge1\quad(k\in J(K^-)),\qquad
+  s_k\ge z_k^n\quad(k\in[K]\setminus J(K^-),\ n\in[N]).
+  \label{eq:ms-combined}
+\end{equation}
+
+\paragraph{Enumeration order and fathoming.}
+Summing the unit lower bounds in~\eqref{eq:ms-combined} gives a bound
+that holds even in the LP relaxation of each restricted subproblem,
+\begin{equation}
+  \sum_{k=1}^K s_k\ge |J(K^-)|=
+  \begin{cases}
+    2 & K^-=\bar K,\\
+    1+\max\{K^-,K^+\} & K^-\ne\bar K.
+  \end{cases}
+  \label{eq:ms-split-bound}
+\end{equation}
+We solve $\mathcal P(\bar K)$ first. Here~\eqref{eq:ms-combined}
+requires a selection at just two positions, which may help us find
+a sparse network early. We then proceed
+outward in the order $\bar K+1,\bar K-1,\bar K+2,\bar K-2,\ldots$,
+omitting indices outside $[K-1]$. The bounds~\eqref{eq:ms-split-bound}
+are nondecreasing in this order. If the next bound is at least the
+incumbent cost, we can fathom all remaining subproblems.
+
+For example, with $K=8$ and $K^-=3$, the five positive neurons and
+the last negative neuron each require a selection, giving a bound
+of six. If $\mathcal P(4)$ has optimal value six, this alone solves
+the full problem, since every other split has a bound of at least six.
+
+\clearpage
+% Optional example for the manuscript.
+\subsection{Effect on the LP relaxation}
+\label{sec:ms-lp-example}
+
+Consider $K=4$ neurons, samples $(x,y)=(-1,-2),(1,2)$, and unit
+bounds on the feature weights and biases, so $M^n=2$. The table
+compares the LP optima with and without the activation
+links~\eqref{eq:ms-link}. Each row strengthens
+the preceding requirement on $s$. We impose the same lexicographic
+order throughout. By symmetry $\mathcal P(1)$ and $\mathcal P(3)$
+have the same bounds.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{$\mathcal P(2)$} & \multicolumn{2}{c}{$\mathcal P(3)$}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Lower bounds on $s$ & No links & With links & No links & With links\\
+\midrule
+Aggregate~\eqref{eq:ms-total}          & $2$ & $2$   & $2$ & $3$\\
+Each sign group~\eqref{eq:ms-groups} & $2$ & $2$   & $3$ & $3$\\
+Last in each group~\eqref{eq:ms-last} & $2$ & $5/2$ & $3$ & $13/4$\\
+Balancing~\eqref{eq:ms-positions} & $2$ & $5/2$ & $5$ & $5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The aggregate bound and the links give an LP bound of $2$ even before
+enumeration, since the relaxation with variable signs admits the
+solution of $\mathcal P(2)$. Requiring a selection in the last column
+of each group raises the minimum over the splits to $5/2$. Balancing
+raises the LP optimum of $\mathcal P(3)$ from $13/4$ to $5$, while
+the minimum stays at $5/2$. These bounds hold in any solve order.
+
+\paragraph{Derivation of the bounds.}
+Consider a group of at least two neurons on the sample whose target
+has the group's sign. Suppress the sample
+index. The group must supply at least two units of activation. With
+zero weights, two neurons can each supply $p=q=1$ with $z=1/2$.
+With the links, $\sum_k p_k\ge2$ over this group and $p_k\le2s_k$
+give a lower bound of one, attained by assigning $s_k=1/2$ to
+each of the two neurons. Without the links, a single unit in the
+last column suffices for both the group and last-column bounds.
+These selections can use only bias indicators, and all activations
+in the group can be set to zero on the other sample.
+
+With both families imposed, let $\ell$ be the last neuron in the
+group. Since $p_\ell+q_\ell\le2$ and $p_\ell-q_\ell\le s_\ell$,
+\[
+  p_\ell\le 1+\tfrac12 s_\ell
+      \le 2s_\ell-\tfrac12
+      \qquad(s_\ell\ge1).
+\]
+Every other neuron satisfies $p_k\le2s_k$ by~\eqref{eq:ms-link}.
+Summing gives a cost of at least $5/4$ for the group. To attain it,
+give the last neuron feature weight equal to its output sign and
+zero bias, with $(p,q,z)=(3/2,1/2,3/4)$. Give one earlier neuron
+zero weights, $t_{0k}=1/4$, and $(p,q,z)=(1/2,1/2,1/4)$. On the
+opposite sample only $q_\ell=1$ is nonzero. Thus the balanced split
+costs $5/2$.
+
+In $\mathcal P(3)$ the single positive neuron must supply $p=2$ at
+$x=1$, forcing its feature weight and bias both to equal one. It
+costs two even without the links. With the aggregate bound alone,
+the three negative neurons can supply two units at zero cost.
+With the links and last-column bounds they cost $5/4$. This gives
+$2+5/4=13/4$. Since $3>\bar K=2$, balancing requires a selection
+in each of the three negative neurons. The LP bound rises to $5$,
+attained by setting $t_{1k}=1$, $w_{1k}=-2/3$ and $t_{0k}=w_{0k}=0$
+for all three. The global integer optimum remains $4$, since each sign
+group needs at least two coefficients at unit bounds and the balanced
+split attains this with feature weights $(-1,-1,1,1)$ and zero biases.
+
+\clearpage
+\section{The subproblem for a fixed output-sign pattern}
+\label{sec:fixed-sign-subproblem}
+
+Suppose $\min_n y^n<0<\max_n y^n$. For $K^-\in[K-1]$, let
+$K^+=K-K^-$. Subproblem $\mathcal P(K^-)$ fixes $v_k=-1$ on
+$G^-=\{1,\ldots,K^-\}$ and $v_k=+1$ on $G^+=\{K^-+1,\ldots,K\}$.
+Let $I=\{0,\ldots,d\}$, $x_0^n=1$ and $w_{0k}=b_k$. With common
+weight bounds $\overline w_i\ge0$, set $M^n=\sum_{i=0}^d\overline w_i|x_i^n|$.
+
+We may permute neurons independently within each sign group. Thus we
+order the columns $(t_{dk},\ldots,t_{1k})$ lexicographically by comparing
+$k$ with $k+1$ for $k\in A=[K-1]\setminus\{K^-\}$. This excludes
+only the pair across the sign boundary.
+
+We choose the signs of empty neurons to minimize $|K^--K^+|$, with
+ties favoring the smaller $K^-$. Let $\bar K=\lfloor K/2\rfloor$.
+The positions requiring a selection under this convention and the
+within-group ordering are
+\[
+  J(K^-)=
+  \begin{cases}
+    \{K^-\}\cup G^+ & K^-<\bar K,\\
+    \{K^-,K\}       & K^-=\bar K,\\
+    G^-\cup\{K\}    & K^->\bar K.
+  \end{cases}
+\]
+Both $A$ and $J(K^-)$ depend only on $K$ and $K^-$.
+
+\subsection{With support counts and lexicographic codes}
+
+The count $s_k$ includes the bias indicator, whereas the code $L_k$
+uses only the feature indicators. The two ordering chains are
+$L_1\le\cdots\le L_{K^-}$ and $L_{K^-+1}\le\cdots\le L_K$.
+\begin{equation}
+\label{eq:fixed-sign-explicit}
+\begin{alignedat}{2}
+ \min_{w,p,q,z,t,s,L}\quad
+    & \sum_{k=1}^K s_k \\
+ \text{s.t.}\quad
+    & \sum_{i=0}^d x_i^n w_{ik}=p_k^n-q_k^n
+       &&\quad n\in[N],\ k\in[K],\\
+    & 0\le p_k^n\le M^n z_k^n,\quad
+      0\le q_k^n\le M^n(1-z_k^n)
+       &&\quad n\in[N],\ k\in[K],\\
+    & \sum_{k\in G^+}p_k^n-\sum_{k\in G^-}p_k^n=y^n
+       &&\quad n\in[N],\\
+    & -\overline w_i t_{ik}\le w_{ik}\le\overline w_i t_{ik}
+       &&\quad i\in I,\ k\in[K],\\
+    & s_k=\sum_{i=0}^d t_{ik},\quad
+      L_k=\sum_{i=1}^d 2^{i-1}t_{ik}
+       &&\quad k\in[K],\\
+    & L_k\le L_{k+1}
+       &&\quad k\in A,\\
+    & s_k\ge1
+       &&\quad k\in J(K^-),\\
+    & s_k\ge z_k^n
+       &&\quad n\in[N],\ k\in[K]\setminus J(K^-),\\
+    & t_{ik}\in\{0,1\}
+       &&\quad i\in I,\ k\in[K],\\
+    & z_k^n\in\{0,1\}
+       &&\quad n\in[N],\ k\in[K].
+\end{alignedat}
+\end{equation}
+The variables $w,p,q,s,L$ are continuous. The defining equations make
+$s_k$ and $L_k$ integral whenever $t$ is binary. In particular, the
+objective is bounded below by $|J(K^-)|$ even after relaxing $t$ and $z$.
+
+\clearpage
+\subsection{Formulation after substitution}
+
+% This version can be used independently of the preceding formulation.
+Suppose $\min_n y^n<0<\max_n y^n$. For $K^-\in[K-1]$, subproblem
+$\mathcal P(K^-)$ fixes $v_k=-1$ for $k\le K^-$ and $v_k=+1$ for
+$k>K^-$. Let $I=\{0,\ldots,d\}$, $x_0^n=1$ and $w_{0k}=b_k$.
+For common weight bounds $\overline w_i\ge0$, set
+$M^n=\sum_{i=0}^d\overline w_i|x_i^n|$.
+
+The binary variable $t_{ik}$ records whether coefficient $w_{ik}$
+is selected. Neurons with $\sum_{i=0}^d t_{ik}=0$ contribute zero,
+so we choose their output signs to minimize $|2K^--K|$, breaking
+ties in favor of fewer negative signs. Let $\bar K=\lfloor K/2\rfloor$.
+After ordering each group lexicographically, we require at least
+one selected coefficient at every position in
+\[
+  J(K^-)=
+  \begin{cases}
+    \{K^-,\ldots,K\}          & K^-<\bar K,\\
+    \{K^-,K\}                 & K^-=\bar K,\\
+    \{1,\ldots,K^-\}\cup\{K\} & K^->\bar K.
+  \end{cases}
+\]
+Substituting the support counts and lexicographic codes gives the
+following formulation of $\mathcal P(K^-)$.
+\begin{equation}
+\label{eq:fixed-sign-substituted}
+\begin{alignedat}{2}
+ \min_{w,p,q,z,t}\quad
+    & \sum_{k=1}^K\sum_{i=0}^d t_{ik} \\
+ \text{s.t.}\quad
+    & \sum_{i=0}^d x_i^n w_{ik}=p_k^n-q_k^n
+       &&\quad n\in[N],\ k\in[K],\\
+    & 0\le p_k^n\le M^n z_k^n,\quad
+      0\le q_k^n\le M^n(1-z_k^n)
+       &&\quad n\in[N],\ k\in[K],\\
+    & \sum_{k=K^-+1}^{K}p_k^n-\sum_{k=1}^{K^-}p_k^n=y^n
+       &&\quad n\in[N],\\
+    & -\overline w_i t_{ik}\le w_{ik}\le\overline w_i t_{ik}
+       &&\quad i\in I,\ k\in[K],\\
+    & \sum_{i=1}^d 2^{i-1}(t_{ik}-t_{i,k+1})\le0
+       &&\quad k\in[K-1]\setminus\{K^-\},\\
+    & \sum_{i=0}^d t_{ik}\ge1
+       &&\quad k\in J(K^-),\\
+    & \sum_{i=0}^d t_{ik}\ge z_k^n
+       &&\quad n\in[N],\ k\in[K]\setminus J(K^-),\\
+    & t_{ik}\in\{0,1\}
+       &&\quad i\in I,\ k\in[K],\\
+    & z_k^n\in\{0,1\}
+       &&\quad n\in[N],\ k\in[K].
+\end{alignedat}
+\end{equation}
+The variables $w,p,q$ are continuous. The objective and both support
+bounds count the bias. The ordering inequalities compare adjacent
+feature columns $(t_{dk},\ldots,t_{1k})$ within each sign group.
+
+\paragraph{Redundant inequalities.}
+For $k\in J(K^-)$, the unit bound implies all activation links since
+$z_k^n\le1$. Both groups' last positions belong to $J(K^-)$, so the
+group and aggregate bounds are also redundant.
+
+\paragraph{LP relaxation.}
+Even fractional $t$ uniquely determines all support counts and codes.
+Substitution thus preserves both the integer optimum and the LP bound.
+In particular, $\sum_{k=1}^K\sum_{i=0}^d t_{ik}\ge |J(K^-)|$ holds
+throughout the relaxation.
 
 \end{document}
