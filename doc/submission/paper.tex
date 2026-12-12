@@ -550,7 +550,7 @@ input, and has the same objective value.
 The \emph{orbit} of $S$ is the set $\mathcal O(S)=\{\pi\cdot S:\pi\in\mathfrak S_K\}$. Each orbit is an equivalence class of solutions under relabeling of the hidden neurons. These classes form the \emph{orbit partition} $\mathcal F/\mathfrak S_K$. Since the objective is constant on each orbit, retaining one or more representatives from every orbit of the orbital partition preserves the optimal value.
 
 
-In this work, we break the symmetry in two stages. First, we enumerate output-sign patterns according to the number of negative output weights.  The enumeration has a significant side benefit of linearizing the data-fit constraints~\eqref{eq:milp1-fit} in~\eqref{eq:milp1-obj}.  Second, within each sign group, we order the neurons by their incoming-weight indicators.  We break this permutation symmetry by ordering the columns lexicographically, a standard symmetry-handling technique~\cite{vanDoornmalenHojny2025}.
+In this work, we break the symmetry in two stages while retaining at least one representative solution from each of the feasible region's orbits. First, we enumerate output-sign patterns according to the number of negative output weights.  The enumeration has a significant side benefit of linearizing the data-fit constraints~\eqref{eq:milp1-fit} in~\eqref{eq:milp1-obj}.  Second, within each sign group, we order the neurons by their incoming-weight indicators.  We break this permutation symmetry by ordering the columns lexicographically, a standard symmetry-handling technique~\cite{vanDoornmalenHojny2025}.
 
 \paragraph{Output-sign patterns.}
 Let $K^{-}$ denote the number of negative output weights in $S$, and let
@@ -585,7 +585,7 @@ where only $p_k^n$ is a decision variable.
 
 \paragraph{Ordering within sign groups.}
 Neurons with the same output sign can still exchange positions.  To mitigate the impact of this remaining symmetry, we propose a simple scheme that lexicographically orders the nodes in each sign group.  Lexicographic ordering of binary vectors can be imposed by interpreting each vector as the binary representation of an integer and ordering the resulting integers.  This arithmetic encoding was discussed by Frisch et al. \cite{FrischEtAl2002} in the context of constraint programming and by Sherali and Smith \cite{SheraliSmith2001} in the context of integer programming.
-Although this formulation requires only $K$ inequalities, its coefficients grow exponentially with $K$.  Since $K$ will be modest for our computational experiments in this work, we the binary encoding inequalities to enforce lexicographic ordering between columns.
+Although this formulation requires only $K$ inequalities, its coefficients grow exponentially with $K$.  Since $K$ will be modest for our computational experiments in this work, we the binary encoding inequalities to enforce lexicographic ordering between columns.  We did some preliminary computational experiments enforcing the lexicographic ordering using ex
 
 For neuron $k$, we encode the binary indicators $t_{1k},\ldots,t_{dk}$ of its $d$ feature weights by
 \begin{equation}
@@ -626,10 +626,6 @@ A neuron $k$ can be active on a sample only if at least one of its incoming weig
 {\bf Jeff -- actually, Jeff needs to figure out if this is still relevant -- it is implied I believe by MILP-6b -- which I believe is the order-indiced improvements of Second of Thiago's inequalities.  WOuld be better if we only had to talk about 1 family...}
 
 
-
-
-
-{\bf Jeff left off here}
 
 
 \subsubsection{(Intermediate) MILP-2: $(K-1)$-Pattern Enumeration}
@@ -1161,6 +1157,19 @@ I have included a collection of scatter plots atop them.
 
 
 \begin{figure}
+<<<<<<< Updated upstream
+=======
+%\includegraphics[width=\textwidth]{performance_profile_N10_K5_THURSDAY.eps}
+\caption{$N=10, K=5$ with better lower bounds and 900s time limit.} \label{fig:n10_k5}
+\end{figure}
+
+\begin{figure}
+%\includegraphics[width=\textwidth]{performance_profile_N10_K10_THURSDAY.eps}
+\caption{$N=10, K=10$ with better lower bounds and 900s time limit.} \label{fig:n10_k5}
+\end{figure}
+
+\begin{figure}
+>>>>>>> Stashed changes
 %\includegraphics[width=\textwidth]{performance_profile_N10_K5.eps}
 \caption{$N=10, K=5$.} \label{fig:n10_k5}
 \end{figure}
